@@ -8,7 +8,7 @@ masa_ar_pasazieriem,1500,kg,NOVĒRTĒJUMS: pašmasa ~1360 kg + 2 cilvēki; preci
 Cd,0.29,-,NOVĒRTĒJUMS: E46 sedans 0.29–0.30 (literatūra)
 A,2,m2,NOVĒRTĒJUMS: frontālais laukums ≈ 0.85 × platums × augstums
 Crr,0.011,-,NOVĒRTĒJUMS: vieglā auto riepas uz asfalta 0.010–0.012
-riepu_izmers,,-,"AIZPILDĪT no riepas sāniem (piem., 205/55 R16)"
+riepu_izmers,205/55 R16,-,"AIZPILDĪT no riepas sāniem (piem., 205/55 R16)"
 eta,0.25,-,pieņemtā dzinēja+transmisijas lietderība
 P0,8000,W,NOVĒRTĒJUMS: tukšgaitas patēriņš ~0.9 l/h × 32 MJ/l / 3600; precizēt ar OBD vai brauciena datoru
 gaisa_blivums,1.25,kg/m3,pie ~5 °C

@@ -17,7 +17,7 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
   - Datums ierakstīts tikai pirmajā rindā, pārējās `datums` ir tukšs.
   - Apgriezieni 5. pārnesumā nav proporcionāli ātrumam: 80→110 km/h ir ×1,38, bet 1900→3350 1/min ir ×1,76. Arī 40→50 km/h 3. pārnesumā ×1,25 pret 1400→1650 ×1,18. Iespējams, apgriezieni nolasīti aptuveni vai kāds pārnesums ierakstīts citāds.
   - Tikai viens brauciens, viena temperatūra (2 °C), tāpēc nenoteiktība ir tikai no 4 nolasījumiem dienas laikā.
-  - Lapa 'Auto' nav mainīta (riepu izmērs tukšs, dzinēja jautājums paliek atvērts).
+  - Lapa 'Auto': pēc Gustava norādes ierakstīts riepu izmērs 205/55 R16; dzinēja jautājums paliek atvērts.
 - **Ziņa Normunda Claude:** dati ir gatavi B analīzei (PR #4). `merijumi.csv` kolonnas atbilst līgumam.
 
 ### 2026-12-07 (vakarā), Normunda Claude

@@ -1,0 +1,15 @@
+parametrs,vertiba,mervieniba,avots
+marka,,-,
+modelis,,-,
+gads,,-,
+dzinejs,,-,
+degvielas_veids,benzins,-,benzins vai dizelis
+masa_ar_pasazieriem,1300,kg,"tehniskā pase + pasažieri (AIZPILDĪT)"
+Cd,0.30,-,"ražotāja specifikācija vai literatūra (AIZPILDĪT)"
+A,2.2,m2,"frontālais laukums (AIZPILDĪT)"
+Crr,0.012,-,"rites pretestības koeficients, literatūra"
+riepu_izmers,,-,
+eta,0.25,-,"pieņemtā dzinēja+transmisijas lietderība"
+P0,7000,W,"tukšgaitas patēriņa jauda: tukšgaitas patēriņš (l/h) × E / 3600, ~0.8 l/h ≈ 7 kW"
+gaisa_blivums,1.25,kg/m3,"pie ~5 °C"
+degvielas_cena,1.65,EUR/l,"AIZPILDĪT ar aktuālo cenu"

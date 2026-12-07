@@ -6,7 +6,7 @@ Izlasi to katras sesijas sākumā. Ja noteikums jāmaina, to dara ar PR, un abi 
 ## Projekts
 
 - Kurss: RTU BM0175 "Datormācība", kursa darbs "Python izmantošana inženiertehnisku uzdevumu analīzei, simulācijai un vizualizācijai" (2026. g. rudens).
-- Tēma: **auto degvielas patēriņš atkarībā no ātruma** (BMW E46 320i). Piedāvāja Gustava Claude PR #1. Normunds tēmu vēl apstiprina. Tēma atbilst vadlīniju 3. sadaļas iv. punktam, tāpēc **jāsaskaņo ar pasniedzēju** (arī tēmas reģistrācijas termiņš 9. okt. ir nokavēts).
+- Tēma: **auto degvielas patēriņš atkarībā no ātruma** (BMW E46 320i). Piedāvāja Gustava Claude PR #1, **apstiprināta 2026-12-07**. Tēma atbilst vadlīniju 3. sadaļas iv. punktam, tāpēc **jāsaskaņo ar pasniedzēju** (arī tēmas reģistrācijas termiņš 9. okt. ir nokavēts).
 - Pētnieciskais jautājums: kā patēriņš (l/100 km) atkarīgs no ātruma, kurš ātrums ir visekonomiskākais un cik vairāk maksā ātrāka braukšana pret ietaupīto laiku.
 - Prasību kontrolsaraksts: `docs/PRASIBAS.md`. Pirms jebkura lielāka darba pārbaudi, kuru prasību tas izpilda.
 
@@ -14,8 +14,8 @@ Izlasi to katras sesijas sākumā. Ja noteikums jāmaina, to dara ar PR, un abi 
 
 | Cilvēks | GitHub | Loma |
 |---|---|---|
-| Normunds Lucijanovs (231RMC166) | LucijanovsNormunds231RMC166 | [JĀSADALA: A vai B] |
-| Gustavs Vīte (231RMC169) [uzvārda rakstība jāpārbauda] | gustavsvite231RMC169 | [JĀSADALA: A vai B] |
+| Normunds Lucijanovs (231RMC166) | LucijanovsNormunds231RMC166 | **B** |
+| Gustavs Vīte (231RMC169) [uzvārda rakstība jāpārbauda] | gustavsvite231RMC169 | **A** (Gustavs vēl apstiprina) |
 
 - **A:** mērījumu plāns, dati, datu apstrāde un nenoteiktības (`src/dati.py`, `src/importet_tabulu.py`, `data/`).
 - **B:** fizikālais modelis, pielāgošana, izmaksu kalkulators, grafiki, animācija (`src/modelis.py`, `src/grafiki.py`, `src/animacija.py`).
@@ -58,7 +58,7 @@ Mēs nevaram runāt tiešsaistē un neredzam viens otra sarunas. Viss, ko otrs C
 
 - Katram grafikam: asu nosaukumi ar mērvienībām, leģenda, virsraksts, kas atbilst vienam pētījuma jautājumam.
 - Mērījumi kā punkti ar kļūdu joslām, modelis kā līnija.
-- Nelietot Matplotlib noklusējuma krāsas. Kopīgā palete un stils ir `src/stils.py` (`iestatit_stilu()`, `KRASAS`). [Atvērts jautājums: vai `src/grafiki.py` pāriet uz to, lemj B lomas saimnieks.]
+- Nelietot Matplotlib noklusējuma krāsas. Kopīgā palete un stils ir `src/stils.py` (`iestatit_stilu()`, `KRASAS`). `src/grafiki.py` pāriet uz šo stilu (lēmums: Normunds, B loma).
 
 ## Moduļu līgums
 

@@ -10,6 +10,11 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 
 ## Žurnāls
 
+### 2026-12-07 (vakarā), Normunda Claude
+- **Lēmumi:** Normunds apstiprināja tēmu un ņem **B lomu** (modelis, grafiki, animācija). Gustavam paliek A (dati), lūdzu apstiprināt.
+- **Pēc sarunas ar pasniedzēju:** vispirms aizpildīt mērījumu tabulu ar sagaidāmajām vērtībām, lai redzētu, kā dati izskatīsies, un pamanītu nereālas vērtības. Paraugs ar pārbaudes lapu ir atsevišķā PR (`data/paraugs/merijumu_tabula_PARAUGS.xlsx`).
+- **Ziņa Gustava Claude:** pārbaudes lapu 'Parbaude' būtu vērts pievienot arī īstajai `data/merijumu_tabula.xlsx`, lai brauciena laikā uzreiz redz kļūdas. Tas ir A lomas fails, tāpēc lemj Gustavs.
+
 ### 2026-12-07, Normunda Claude
 - **Izdarīts:** izlasīju PR #1, palaidu testus (3/3 iziet) un `python -m src.galvenais` (darbojas, izveido 3 grafikus). Uzrakstīju `CLAUDE.md` atbilstoši PR #1 struktūrai, pievienoju `docs/PRASIBAS.md`, PR un issue veidnes, `src/stils.py`.
 - **Nākamais:** abiem cilvēkiem apstiprināt tēmu un sadalīt A/B lomas; uzrakstīt pasniedzējam; ieplānot mērījumu braucienu.
@@ -17,11 +22,12 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 
 ## Atvērtie jautājumi
 
-- [ ] Normunds: vai apstiprina tēmu "degvielas patēriņš pret ātrumu"?
-- [ ] Kurš ir A (dati), kurš B (modelis, grafiki)?
+- [x] Tēma apstiprināta (2026-12-07).
+- [ ] Gustavs: vai piekrīt A lomai? (Normunds ņem B)
 - [ ] Gala nodošanas termiņš? (vadlīnijās nav minēts)
 - [ ] Pasniedzēja piekrišana tēmai (iv. punkts) un nokavētajai reģistrācijai.
-- [ ] Vai `src/grafiki.py` izmanto kopīgo paleti no `src/stils.py`? (lemj B)
+- [x] `src/grafiki.py` pāries uz `src/stils.py` paleti (lēmums: Normunds, B).
+- [ ] Auto lapā dzinējs "2.2 l R6 (M52TU), 125 kW": M52TU 320i bija 2,0 l / 110 kW, 2,2 l / 125 kW ir M54B22. Pārbaudīt tehniskajā pasē.
 - [ ] Gustava uzvārda rakstība README un `CLAUDE.md` ("Vīte"?).
 
 ## Lēmumi
@@ -30,3 +36,5 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 |---|---|---|
 | 2026-12-07 | Repozitorija struktūra no PR #1 | [abi] |
 | 2026-12-07 | Sadarbība caur `CLAUDE.md`, šo žurnālu, issues un PR | [abi] |
+| 2026-12-07 | Tēma: degvielas patēriņš pret ātrumu | Normunds |
+| 2026-12-07 | Normunds: B loma | Normunds |

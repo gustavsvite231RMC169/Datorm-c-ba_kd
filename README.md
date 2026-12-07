@@ -32,13 +32,19 @@ Teorija īsumā:
 ```
 ├── README.md
 ├── requirements.txt            nepieciešamās bibliotēkas
-├── report/                     gala ziņojums (zinojums.pdf)
+├── report/
+│   ├── zinojums.tex            ziņojums (XeLaTeX), skaitļi no generets/, attēli no atteli/
+│   └── zinojums.pdf            kompilētais ziņojums
 ├── code/analize.ipynb          analīzes notebook soli pa solim
 ├── src/
 │   ├── dati.py                 CSV nolasīšana, vidējās vērtības un nenoteiktības
-│   ├── modelis.py              fizikālais modelis, curve_fit, optimālais ātrums, izmaksas
-│   ├── grafiki.py              grafiki → results/plots/
+│   ├── parbaude.py             aizdomīgu mērījumu atrašana, IZSLĒGT atzīmes
+│   ├── modelis.py              fizikālais modelis, curve_fit, optimālais ātrums, izmaksas, vējš, apgriezienu modelis
+│   ├── analize.py              bootstrap, parametru ietekme, rokas aprēķins, efektīvais vējš
+│   ├── grafiki.py              grafiki → results/plots/ (PNG un PDF)
 │   ├── animacija.py            divu auto animācija → results/animations/
+│   ├── stils.py                kopīgais grafiku stils un krāsas
+│   ├── eksports.py             rezultāti → results/rezultati.json un report/generets/ (LaTeX)
 │   ├── galvenais.py            palaiž visu analīzi
 │   └── importet_tabulu.py      Excel tabula → CSV faili
 ├── data/
@@ -50,7 +56,8 @@ Teorija īsumā:
 ├── results/
 │   ├── plots/
 │   └── animations/
-└── tests/test_modelis.py       rokas aprēķina un pielāgošanas pārbaudes
+├── docs/                       darba žurnāls, prasību saraksts, instrukcija pēc mērījumiem
+└── tests/                      automātiskie testi (python -m pytest)
 ```
 
 ### Datu formāts
@@ -92,11 +99,15 @@ No repozitorija saknes:
 
 ```bash
 python -m src.importet_tabulu  # Excel tabula → data/*.csv
-python -m src.galvenais        # analīze un grafiki → results/plots/
-python -m src.animacija        # animācija → results/animations/divi_auto.gif
+python -m src.parbaude         # aizdomīgu mērījumu pārbaude
+python -m src.galvenais        # visa analīze, grafiki, animācija, skaitļi ziņojumam
 jupyter notebook code/analize.ipynb
 python -m pytest               # pārbaudes
 ```
+
+Pēc mērījumiem soli pa solim: [`docs/PEC_MERIJUMIEM.md`](docs/PEC_MERIJUMIEM.md).
+
+Ziņojumu kompilē ar XeLaTeX: `cd report && latexmk -xelatex zinojums.tex` (vai Overleaf ar XeLaTeX).
 
 ## Rezultātu un secinājumu kopsavilkums
 

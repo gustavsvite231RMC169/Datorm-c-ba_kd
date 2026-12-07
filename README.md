@@ -39,8 +39,10 @@ Teorija īsumā:
 │   ├── modelis.py              fizikālais modelis, curve_fit, optimālais ātrums, izmaksas
 │   ├── grafiki.py              grafiki → results/plots/
 │   ├── animacija.py            divu auto animācija → results/animations/
-│   └── galvenais.py            palaiž visu analīzi
+│   ├── galvenais.py            palaiž visu analīzi
+│   └── importet_tabulu.py      Excel tabula → CSV faili
 ├── data/
+│   ├── merijumu_tabula.xlsx    aizpildāmā mērījumu tabula (Excel, drukājama)
 │   ├── merijumi.csv            mērījumi (viena rinda = viens brauciens vienā virzienā)
 │   ├── apstakli.csv            brauciena apstākļi (laikapstākļi, pasažieri, metode)
 │   ├── auto_parametri.csv      auto dati un pieņēmumi (masa, C_d, A, C_rr, η, P₀, cena)
@@ -68,11 +70,15 @@ Teorija īsumā:
 | `temperatura_C` | gaisa temperatūra, °C |
 | `piezimes` | brīvs teksts |
 
+Mērījumus ērtāk pierakstīt `data/merijumu_tabula.xlsx` (ātrumi 30–110 km/h, abi virzieni, 2 atkārtojumi jau ierakstīti). Pēc braucieniem `python -m src.importet_tabulu` no tās izveido `merijumi.csv`, `apstakli.csv` un `auto_parametri.csv`.
+
+Auto: BMW E46 320i (2000). Parametri `auto_parametri.csv` ir novērtējumi no literatūras, tie jāprecizē.
+
 Kamēr `data/merijumi.csv` ir tukšs, kods izmanto `data/paraugs/merijumi_paraugs.csv` un brīdina par to. Paraugdati ir ģenerēti no modeļa, tos nedrīkst izmantot ziņojumā.
 
 ## Nepieciešamā programmatūra
 
-Python 3.10 vai jaunāks. Bibliotēkas: NumPy, SciPy, pandas, Matplotlib, Jupyter, pytest.
+Python 3.10 vai jaunāks. Bibliotēkas: NumPy, SciPy, pandas, openpyxl, Matplotlib, Jupyter, pytest.
 
 ```bash
 python -m venv .venv
@@ -85,6 +91,7 @@ pip install -r requirements.txt
 No repozitorija saknes:
 
 ```bash
+python -m src.importet_tabulu  # Excel tabula → data/*.csv
 python -m src.galvenais        # analīze un grafiki → results/plots/
 python -m src.animacija        # animācija → results/animations/divi_auto.gif
 jupyter notebook code/analize.ipynb

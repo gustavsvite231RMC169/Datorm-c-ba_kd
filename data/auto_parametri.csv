@@ -1,15 +1,15 @@
 parametrs,vertiba,mervieniba,avots
-marka,,-,
-modelis,,-,
-gads,,-,
-dzinejs,,-,
+marka,BMW,-,
+modelis,E46 320i,-,
+gads,2000,-,
+dzinejs,"2.2 l R6 (M52TU), 125 kW",-,"NOVĒRTĒJUMS – pārbaudīt tehniskajā pasē"
 degvielas_veids,benzins,-,benzins vai dizelis
-masa_ar_pasazieriem,1300,kg,"tehniskā pase + pasažieri (AIZPILDĪT)"
-Cd,0.30,-,"ražotāja specifikācija vai literatūra (AIZPILDĪT)"
-A,2.2,m2,"frontālais laukums (AIZPILDĪT)"
-Crr,0.012,-,"rites pretestības koeficients, literatūra"
-riepu_izmers,,-,
+masa_ar_pasazieriem,1500,kg,"NOVĒRTĒJUMS: pašmasa ~1360 kg + 2 cilvēki; precizēt pēc pases un faktiskās slodzes"
+Cd,0.29,-,"NOVĒRTĒJUMS: E46 sedans 0.29–0.30 (literatūra)"
+A,2.0,m2,"NOVĒRTĒJUMS: frontālais laukums ≈ 0.85 × platums × augstums"
+Crr,0.011,-,"NOVĒRTĒJUMS: vieglā auto riepas uz asfalta 0.010–0.012"
+riepu_izmers,,-,"AIZPILDĪT no riepas sāniem (piem., 205/55 R16)"
 eta,0.25,-,"pieņemtā dzinēja+transmisijas lietderība"
-P0,7000,W,"tukšgaitas patēriņa jauda: tukšgaitas patēriņš (l/h) × E / 3600, ~0.8 l/h ≈ 7 kW"
+P0,8000,W,"NOVĒRTĒJUMS: tukšgaitas patēriņš ~0.9 l/h × 32 MJ/l / 3600; precizēt ar OBD vai brauciena datoru"
 gaisa_blivums,1.25,kg/m3,"pie ~5 °C"
-degvielas_cena,1.65,EUR/l,"AIZPILDĪT ar aktuālo cenu"
+degvielas_cena,1.65,EUR/l,"AIZPILDĪT ar aktuālo 95 benzīna cenu"

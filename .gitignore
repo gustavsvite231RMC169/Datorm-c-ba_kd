@@ -5,3 +5,15 @@ __pycache__/
 venv/
 .DS_Store
 Thumbs.db
+
+# Vide un noslēpumi
+.env
+
+# LaTeX palīgfaili
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

@@ -13,6 +13,9 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 import numpy as np
 
 from src import dati, modelis
+from src.stils import KRASAS, iestatit_stilu, saglabat_grafiku
+
+iestatit_stilu()
 
 ANIMACIJAS = Path(__file__).resolve().parent.parent / "results" / "animations"
 
@@ -24,13 +27,14 @@ def izveidot_animaciju(paterins_fn, cena, atrumi=(90, 110), attalums_km=220,
     laiki = np.linspace(0, t_beigas, kadri)
 
     fig, ax = plt.subplots(figsize=(8, 3))
-    ax.set_xlim(0, attalums_km)
+    ax.set_xlim(0, attalums_km * 1.04)
     ax.set_ylim(-1, 2)
     ax.set_yticks([0, 1], [f"{v1} km/h", f"{v2} km/h"])
     ax.set_xlabel("Attālums, km")
     ax.set_title(f"{marsruts} ({attalums_km} km)")
-    auto1, = ax.plot([], [], "s", ms=12)
-    auto2, = ax.plot([], [], "s", ms=12)
+    ax.grid(False)
+    auto1, = ax.plot([], [], "s", ms=12, color=KRASAS["papildu1"])
+    auto2, = ax.plot([], [], "s", ms=12, color=KRASAS["modelis"])
     teksts1 = ax.text(0, -0.5, "")
     teksts2 = ax.text(0, 1.5, "")
 
@@ -48,6 +52,9 @@ def izveidot_animaciju(paterins_fn, cena, atrumi=(90, 110), attalums_km=220,
     ANIMACIJAS.mkdir(parents=True, exist_ok=True)
     cels = ANIMACIJAS / "divi_auto.gif"
     anim.save(cels, writer=PillowWriter(fps=20))
+    # Pēdējais kadrs (abi auto galā) ziņojumam, jo PDF nevar rādīt GIF
+    kadrs(t_beigas)
+    saglabat_grafiku(fig, "animacija_kadrs")
     plt.close(fig)
     return cels
 

@@ -87,3 +87,88 @@ def brauciena_izmaksas(v_kmh, attalums_km, paterins_fn, cena_eur_l):
     q = paterins_fn(v_kmh)
     litri = q * attalums_km / 100
     return litri, litri * cena_eur_l, attalums_km / np.asarray(v_kmh, dtype=float)
+
+
+# ---------------------------------------------------------------------------
+# Paplašinājumi (B loma): vējš, modeļa novērtējums, apgriezienu modelis
+# ---------------------------------------------------------------------------
+
+def paterins_ar_veju(v_kmh, p: dict, vejs_ms=0.0):
+    """Teorētiskais patēriņš l/100 km ar pretvēju (vejs_ms > 0) vai ceļavēju (vejs_ms < 0).
+
+    Gaisa pretestību nosaka auto ātrums attiecībā pret gaisu (v + w), bet
+    patēriņu uz attālumu joprojām dala ar ātrumu pret zemi v. Pie w = 0
+    rezultāts sakrīt ar teoretiskais_paterins().
+    """
+    E = ENERGIJAS_BLIVUMS.get(p.get("degvielas_veids", "benzins"), 32e6)
+    v = kmh_uz_ms(v_kmh)
+    v_gaiss = v + vejs_ms
+    # v·|v| saglabā zīmi: stiprs ceļavējš var gaisa pretestību padarīt par dzinējspēku
+    f_gaisa = 0.5 * p["gaisa_blivums"] * p["Cd"] * p["A"] * v_gaiss * np.abs(v_gaiss)
+    f_rites = p["Crr"] * p["masa_ar_pasazieriem"] * G
+    return ((f_gaisa + f_rites) / (p["eta"] * E) + p["P0"] / (v * E)) * M_UZ_100KM
+
+
+def novertet(q_merits, q_modelis) -> dict:
+    """Cik labi modelis apraksta mērījumus.
+
+    Atgriež R² (1 = ideāli), RMSE un lielāko absolūto novirzi, visus l/100 km.
+    """
+    q_merits = np.asarray(q_merits, dtype=float)
+    atlikumi = q_merits - np.asarray(q_modelis, dtype=float)
+    ss_res = np.sum(atlikumi**2)
+    ss_tot = np.sum((q_merits - q_merits.mean()) ** 2)
+    return {
+        "R2": 1 - ss_res / ss_tot if ss_tot > 0 else float("nan"),
+        "RMSE": float(np.sqrt(np.mean(atlikumi**2))),
+        "max_novirze": float(np.max(np.abs(atlikumi))),
+    }
+
+
+def degvielas_jauda(v_kmh, q_l100km, p: dict):
+    """Pārrēķina patēriņu uz attālumu degvielas ķīmiskajā jaudā P_d = Q·v·E, W."""
+    E = ENERGIJAS_BLIVUMS.get(p.get("degvielas_veids", "benzins"), 32e6)
+    return np.asarray(q_l100km, dtype=float) / M_UZ_100KM * kmh_uz_ms(v_kmh) * E
+
+
+def pretestibas_jauda(v_kmh, p: dict):
+    """Jauda, kas vajadzīga gaisa un rites pretestības pārvarēšanai, W."""
+    f_gaisa, f_rites = pretestibas_speki(v_kmh, p)
+    return (f_gaisa + f_rites) * kmh_uz_ms(v_kmh)
+
+
+def pielagot_apgriezienu_modeli(v_kmh, n_apgr, q_l100km, p: dict) -> dict:
+    """Pielāgo modeli, kurā iekšējo zudumu jauda pieaug ar dzinēja apgriezieniem.
+
+    Klasiskais modelis pieņem konstantu P0. Patiesībā berzes un sūknēšanas zudumi
+    aug ar apgriezieniem, tāpēc tajā pašā ātrumā zemākā pārnesumā patēriņš ir lielāks.
+    Modelis (Vilansa taisne, papildināta ar apgriezieniem):
+
+        P_d = P0 + k_n·n + P_pret / η
+
+    Tas ir lineārs attiecībā pret (P0, k_n, 1/η), tāpēc to atrisina ar mazāko
+    kvadrātu metodi (np.linalg.lstsq) uz atsevišķiem mērījumiem.
+
+    Atgriež vārdnīcu ar P0 [W], k_n [W/(apgr./min)], eta un to standartnovirzēm.
+    """
+    v_kmh = np.asarray(v_kmh, dtype=float)
+    n_apgr = np.asarray(n_apgr, dtype=float)
+    y = degvielas_jauda(v_kmh, q_l100km, p)
+    X = np.column_stack([np.ones_like(v_kmh), n_apgr, pretestibas_jauda(v_kmh, p)])
+    koef, *_ = np.linalg.lstsq(X, y, rcond=None)
+    brivibas_pakapes = max(len(y) - X.shape[1], 1)
+    s2 = np.sum((y - X @ koef) ** 2) / brivibas_pakapes
+    std = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
+    P0, k_n, inv_eta = koef
+    return {
+        "P0": P0, "P0_std": std[0],
+        "k_n": k_n, "k_n_std": std[1],
+        "eta": 1 / inv_eta, "eta_std": std[2] / inv_eta**2,  # kļūdas pārnese: d(1/x) = dx/x²
+    }
+
+
+def paterins_apgriezienu_modelis(v_kmh, n_apgr, koef: dict, p: dict):
+    """Patēriņš l/100 km pēc apgriezienu modeļa dotajam ātrumam un apgriezieniem."""
+    E = ENERGIJAS_BLIVUMS.get(p.get("degvielas_veids", "benzins"), 32e6)
+    p_d = koef["P0"] + koef["k_n"] * np.asarray(n_apgr, dtype=float) + pretestibas_jauda(v_kmh, p) / koef["eta"]
+    return p_d / (kmh_uz_ms(v_kmh) * E) * M_UZ_100KM

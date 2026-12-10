@@ -28,6 +28,7 @@ KRASAS = {
     "modelis": "#C8553D",   # terakota
     "papildu1": "#5B8E7D",  # salvijas zaļa
     "papildu2": "#B08D57",  # okera
+    "papildu3": "#7A5C8E",  # klusināta plūmju
     "pelēka": "#6C757D",    # palīglīnijām, robežām
 }
 

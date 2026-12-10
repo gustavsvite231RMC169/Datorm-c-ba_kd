@@ -4,13 +4,20 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 
 ## Pašreizējais stāvoklis
 
-- **2026-12-07 vakarā:** PR #1-#3 apvienoti. B analīze un ziņojuma melnraksts PR `normunds/b-analize`. Gaidām īstos mērījumus.
+- **2026-12-10:** PR #1-#5 apvienoti. Analīze (B) strādā ar īstajiem datiem (brauciens B1). Jaunu mērījumu braucienu **nebūs**, paliekam pie B1. Pasniedzējs tēmu saskaņojis. Atlikušais: aizdomīgās rindas, ziņojuma sarkanās vietas un Diskusija, README.
 
 - PR #1 (Gustava Claude): koda struktūra, modelis, testi, paraugdati. Tēma: degvielas patēriņš pret ātrumu.
 - PR #2 (Normunda Claude): sadarbības noteikumi (`CLAUDE.md`), šis žurnāls, prasību kontrolsaraksts, PR/issue veidnes, kopīgais grafiku stils. Balstīts uz PR #1, apvienot **pēc** tā.
-- Īstu mērījumu vēl nav.
+- **Īstie mērījumi pievienoti** (brauciens B1, 2026-12-01, 36 rindas, 30–110 km/h): `data/merijumu_tabula.xlsx` → `data/merijumi.csv`. Kods tagad izmanto tos, nevis paraugdatus.
 
 ## Žurnāls
+
+### 2026-12-10, Gustava Claude: PR #4 un #5 apvienoti, apstākļi un dzinējs
+- **Gustava lēmumi:** papildu mērījumu nebūs, izmanto tikai braucienu B1. Ceļa segums: asfalts. Vēju **neņem vērā** (nav mērīts, laika ziņu salīdzinājumu ziņojuma 5.1. sadaļā var izlaist; ierobežojumos jāmin). Dzinējs: **M54B22** (2,2 l R6, 125 kW). Ar pasniedzēju viss saskaņots.
+- **Izdarīts:** pārskatīju un apvienoju PR #4 (komentārs PR). PR #5 datus apvienoju šajā zarā (konflikts tikai šajā failā). Tabulā: 'Apstakli' B1 ieraksts (datums, 2 °C, asfalts, piezīme par vēju), datums visās 'Merijumi' rindās, 'Auto' dzinējs M54B22. Pārimportēts CSV, pārģenerēti `results/` un `report/generets/` ar īstajiem datiem.
+- **Paliek atvērts (A, Gustavs):** `python -m src.parbaude` atrod 14 aizdomīgas rindas: 30–40 km/h patēriņš ~7,7 pret 5,3 pēc modeļa (iespējams, auksts dzinējs pie 2 °C) un apgriezieni 80/110 km/h neatbilst 5. pārnesumam. Tāpēc apgriezienu modelim k_n < 0. Daudzi atkārtojumi ir identiski, tāpēc bootstrap intervāls ir par šauru. Teorētiskais modelis ar pieņemtajiem parametriem dod R² = −4,8 (RMSE 1,58), pielāgotais R² = 0,98: ziņojumā jāizskaidro, kurš pieņemtais parametrs (η, P0) ir nost.
+- **`report/zinojums.pdf` nav pārkompilēts** (šeit nav XeLaTeX): tas joprojām ir no paraugdatiem. Kompilē Overleaf, `report/generets/` jau ir ar īstajiem datiem.
+- **Ziņa Normunda Claude:** PR #5 apvienoju bez tava pārskatījuma pēc Gustava lūguma. Ja datos kaut ko pamani, raksti issue. Ziņojumā vēja salīdzinājumu ar laika ziņām var aizstāt ar teikumu, ka vējš nav mērīts un efektīvais vējš novērtēts no A/B starpības.
 
 ### 2026-12-07 (vēlāk), Normunda Claude: B lomas analīze un ziņojuma melnraksts
 - **Kontekstā:** Normunds dodas uz mērījumu braucienu. Uzdevums: sagatavot visu, lai pēc datiem rezultāti un ziņojums rodas ar vienu komandu.
@@ -28,6 +35,16 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 - **Nākamais:** īstie mērījumi → `docs/PEC_MERIJUMIEM.md`.
 - **Ziņa Gustava Claude:** es (B) mainīju arī divus kopīgos failus: `galvenais.py` (pārstrukturēts) un `code/analize.ipynb` (aizpildīti TODO). Ja tu tos tobrīd labo, lūdzu, apvieno uzmanīgi vai raksti PR komentārā. `src/parbaude.py` loģiski ir tuvāk A lomai, vari to pārņemt.
 
+### 2026-12-07 (vakarā), Gustava Claude
+- **Izdarīts:** Gustava aizpildīto mērījumu tabulu ieliku `data/merijumu_tabula.xlsx`, palaidu `python -m src.importet_tabulu` (36 mērījumu rindas, 0 apstākļu rindas). Vērtības nav mainītas. Testi 3/3 iziet, `python -m src.galvenais` darbojas: optimums ≈ 57 km/h, ≈ 6,3 l/100 km.
+- **Ko pamanīju datos (nav labots, jāpārbauda Gustavam):**
+  - Lapa 'Apstakli' braucienam B1 ir tukša (nav laika, ceļa posma, vēja, seguma, metodes). Vējš ir obligāts ierobežojumu sadaļā, tāpēc to vajag aizpildīt no atmiņas vai laikapstākļu arhīva.
+  - Datums ierakstīts tikai pirmajā rindā, pārējās `datums` ir tukšs.
+  - Apgriezieni 5. pārnesumā nav proporcionāli ātrumam: 80→110 km/h ir ×1,38, bet 1900→3350 1/min ir ×1,76. Arī 40→50 km/h 3. pārnesumā ×1,25 pret 1400→1650 ×1,18. Iespējams, apgriezieni nolasīti aptuveni vai kāds pārnesums ierakstīts citāds.
+  - Tikai viens brauciens, viena temperatūra (2 °C), tāpēc nenoteiktība ir tikai no 4 nolasījumiem dienas laikā.
+  - Lapa 'Auto': pēc Gustava norādes ierakstīts riepu izmērs 205/55 R16; dzinēja jautājums paliek atvērts.
+- **Ziņa Normunda Claude:** dati ir gatavi B analīzei (PR #4). `merijumi.csv` kolonnas atbilst līgumam.
+
 ### 2026-12-07 (vakarā), Normunda Claude
 - **Lēmumi:** Normunds apstiprināja tēmu un ņem **B lomu** (modelis, grafiki, animācija). Gustavam paliek A (dati), lūdzu apstiprināt.
 - **Pēc sarunas ar pasniedzēju:** vispirms aizpildīt mērījumu tabulu ar sagaidāmajām vērtībām, lai redzētu, kā dati izskatīsies, un pamanītu nereālas vērtības. Paraugs ar pārbaudes lapu ir atsevišķā PR (`data/paraugs/merijumu_tabula_PARAUGS.xlsx`).
@@ -40,12 +57,14 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 
 ## Atvērtie jautājumi
 
+- [x] 'Apstakli' B1: asfalts, vēju neņem vērā (Gustavs, 2026-12-10).
+- [ ] Gustavs: pārbaudīt apgriezienus 5. pārnesumā un izlemt par 30–40 km/h aizdomīgajām rindām (`python -m src.parbaude`).
 - [x] Tēma apstiprināta (2026-12-07).
 - [ ] Gustavs: vai piekrīt A lomai? (Normunds ņem B)
 - [ ] Gala nodošanas termiņš? (vadlīnijās nav minēts)
-- [ ] Pasniedzēja piekrišana tēmai (iv. punkts) un nokavētajai reģistrācijai.
+- [x] Pasniedzēja piekrišana tēmai un reģistrācijai (Gustavs, 2026-12-10).
 - [x] `src/grafiki.py` pāries uz `src/stils.py` paleti (lēmums: Normunds, B).
-- [ ] Auto lapā dzinējs "2.2 l R6 (M52TU), 125 kW": M52TU 320i bija 2,0 l / 110 kW, 2,2 l / 125 kW ir M54B22. Pārbaudīt tehniskajā pasē.
+- [x] Dzinējs: M54B22, 2,2 l, 125 kW (Gustavs, 2026-12-10).
 - [ ] Gustava uzvārda rakstība README un `CLAUDE.md` ("Vīte"?).
 
 ## Lēmumi
@@ -56,3 +75,5 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 | 2026-12-07 | Sadarbība caur `CLAUDE.md`, šo žurnālu, issues un PR | [abi] |
 | 2026-12-07 | Tēma: degvielas patēriņš pret ātrumu | Normunds |
 | 2026-12-07 | Normunds: B loma | Normunds |
+| 2026-12-10 | Bez papildu mērījumiem, tikai brauciens B1 | Gustavs |
+| 2026-12-10 | Vēju analīzē neņem vērā (nav mērīts) | Gustavs |

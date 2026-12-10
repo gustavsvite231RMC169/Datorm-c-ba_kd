@@ -3,7 +3,7 @@
 Atzīmē `[x]`, kad izpildīts. Pirms nodošanas visiem jābūt atzīmētiem.
 
 ## Organizatoriskais
-- [ ] Pāris un tēma reģistrēti pasniedzēja tabulā (termiņš bija 9. okt., jāsazinās ar pasniedzēju)
+- [x] Pāris un tēma saskaņoti ar pasniedzēju (Gustavs, 2026-12-10)
 - [ ] Projekts ir GitHub repozitorijā ar loģisku struktūru
 
 ## Kods (4.1)

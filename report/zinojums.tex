@@ -88,7 +88,7 @@ Python šeit nav tikai kalkulators. Tas ļauj apstrādāt visus \merijumuSkaits{
 
 \subsection{Auto un aprīkojums}
 
-Mērījumi veikti ar BMW E46 320i (2000. g.) ar benzīna dzinēju. Patēriņu nolasījām no auto brauciena datora (vidējais patēriņš posmā), ātrumu uzturējām ar kruīza kontroli, apgriezienus un pārnesumu nolasījām no mēraparātu paneļa. Modelī izmantotie auto parametri ir apkopoti \ref{tab:auto}.~tabulā.
+Mērījumi veikti ar BMW E46 320i (2000. g.) ar benzīna dzinēju M54B22 (2,2~l, R6, 125~kW) un riepām 205/55~R16. Patēriņu nolasījām no auto brauciena datora (vidējais patēriņš posmā), ātrumu uzturējām ar kruīza kontroli, apgriezienus un pārnesumu nolasījām no mēraparātu paneļa. Modelī izmantotie auto parametri ir apkopoti \ref{tab:auto}.~tabulā.
 
 \begin{table}[htbp]
 \centering
@@ -121,7 +121,7 @@ Katram ātrumam no \atrumsMin{} līdz \atrumsMax{}~km/h ar soli 10~km/h veicām 
   \item tikai pēc tam atiestatīts brauciena datora vidējā patēriņa rādītājs;
   \item pēc 2--3~km pasažieris pierakstīja patēriņu, apgriezienus, pārnesumu un temperatūru.
 \end{enumerate}
-Apsilde, gaismas un ventilators visos posmos bija vienā režīmā. Mērījumu apstākļi: \aizpildit{datums, laiks, gaisa temperatūra, vējš, pasažieri, riepu spiediens}. Visus datus pierakstīja pasažieris, nevis vadītājs.
+Apsilde, gaismas un ventilators visos posmos bija vienā režīmā. Mērījumu apstākļi: brauciens B1 2026.~gada 1.~decembrī, gaisa temperatūra 2~°C, ceļa segums asfalts. Vējš netika mērīts, un analīzē to tieši neņemam vērā (sk. ierobežojumus). \aizpildit{laiks, pasažieri, riepu spiediens} Visus datus pierakstīja pasažieris, nevis vadītājs.
 
 % ---------------------------------------------------------------- 3
 \section{Teorija}
@@ -213,7 +213,7 @@ Optimālo ātrumu atrodam skaitliski ar \texttt{scipy.optimize.minimize\_scalar}
 
 \subsection{Datu ticamības pārbaude}
 
-Pirms analīzes katru mērījumu automātiski pārbaudām trīs veidos: patēriņš salīdzinājumā ar teorētisko modeli (pieļaujam 0,8 līdz 1,35 reizes modeļa vērtību), apgriezieni salīdzinājumā ar pārnesumu (attiecību apgr./min uz km/h nosakām no pašiem datiem, pieļaujam 10~\%) un atkārtojumi savā starpā (ne vairāk par 0,5~l/100~km). Šajā datu kopā pārbaude atrada \aizdomiguSkaits{} aizdomīgas rindas. Pārrakstīšanās kļūdas (piemēram, aizmirstu komatu) izlabojām, bet mērījumus, kurus nevarēja izlabot, atzīmējām tabulā ar „IZSLĒGT” un iemeslu. Analīzē izslēgti \izslegtoSkaits{} mērījumi, un pēc tam aizdomīgas palika \aizdomiguAtlikusas{} rindas. Visi mērījumi, arī izslēgtie, ir \ref{pielikums:dati}.~pielikumā. \aizpildit{pārbaudīt, vai apraksts atbilst tam, ko patiesībā darījām}
+Pirms analīzes katru mērījumu automātiski pārbaudām trīs veidos: patēriņš salīdzinājumā ar teorētisko modeli (pieļaujam 0,8 līdz 1,35 reizes modeļa vērtību), apgriezieni salīdzinājumā ar pārnesumu (attiecību apgr./min uz km/h nosakām no pašiem datiem, pieļaujam 10~\%) un atkārtojumi savā starpā (ne vairāk par 0,5~l/100~km). Šajā datu kopā pārbaude atrada \aizdomiguSkaits{} aizdomīgas rindas. Septiņās rindās (30 un 40~km/h) patēriņš ir lielāks par 1,35 reizes teorētiskā modeļa vērtību. Tās nav pārrakstīšanās kļūdas: teorētiskais modelis ar pieņemtajiem parametriem patēriņu novērtē par zemu visos ātrumos, un zemos pārnesumos aukstā laikā patēriņš tiešām ir lielāks, tāpēc šīs rindas paturējām. Pārējās septiņās rindās (80 un 110~km/h) apgriezieni neatbilst 5.~pārnesuma attiecībai, jo apgriezienus nolasījām no mēraparātu paneļa un pierakstījām noapaļotus. Patēriņa analīzi tas neietekmē. Analīzē izslēgti \izslegtoSkaits{} mērījumi. Visi mērījumi ir \ref{pielikums:dati}.~pielikumā.
 
 % ---------------------------------------------------------------- 5
 \section{Rezultāti}
@@ -235,7 +235,7 @@ $v$, km/h & $Q$, l/100 km & $\Delta Q$ & $n$ & Modelis & Atlikums \\
 \end{tabular}
 \end{table}
 
-\ref{fig:virzieni}.~attēlā redzami mērījumi pa virzieniem. No virzienu starpības novērtētais efektīvais vējš (kopā ar ceļa slīpumu) virzienā A ir aptuveni \vejsMed{}~m/s. \aizpildit{salīdzināt ar laika ziņās norādīto vēju}
+\ref{fig:virzieni}.~attēlā redzami mērījumi pa virzieniem. No virzienu starpības novērtētais efektīvais vējš (kopā ar ceļa slīpumu) virzienā A ir aptuveni \vejsMed{}~m/s. Vējš mērījumu laikā netika mērīts, tāpēc šo vērtību ar laika ziņām nesalīdzinām. Tā ir maza, tātad vējš un slīpums abos virzienos lielā mērā kompensējās.
 
 \begin{figure}[htbp]
 \centering
@@ -248,7 +248,7 @@ $v$, km/h & $Q$, l/100 km & $\Delta Q$ & $n$ & Modelis & Atlikums \\
 
 Pielāgotā modeļa koeficienti: $a = \koefA \pm \koefAerr$, $b = \koefB \pm \koefBerr$, $c = \koefC \pm \koefCerr$ (ar $v$ km/h un $Q$ l/100~km). Modelis apraksta vidējās vērtības ar $R^2 = \RkvPiel$ un vidējo kvadrātisko novirzi \RMSEPiel{}~l/100~km. Teorētiskā līkne tikai no auto parametriem dod $R^2 = \RkvTeor$ un \RMSETeor{}~l/100~km (\ref{fig:paterins}.~attēls).
 
-No koeficientiem pie $\eta = \autoEta$ iegūstam efektīvās vērtības $C_d A = \CdAef$~m$^2$, $C_{rr} = \Crref$ un $P_0 = \Pnulef$~W. \aizpildit{salīdzināt ar 1. tabulu: vai saprātīgi?}
+No koeficientiem pie $\eta = \autoEta$ iegūstam efektīvās vērtības $C_d A = \CdAef$~m$^2$, $C_{rr} = \Crref$ un $P_0 = \Pnulef$~W. Salīdzinot ar \ref{tab:auto}.~tabulu, $C_d A$ gandrīz sakrīt ar pieņemto ($0{,}29 \cdot 2 = 0{,}58$~m$^2$), bet $C_{rr}$ ir par aptuveni trešdaļu lielāks un $P_0$ ir aptuveni pusotru reizi lielāks par pieņemto 8000~W. Tas atbilst tam, ka mērījumi bija aukstā laikā (2~°C), kad riepas ir cietākas un dzinēja berze lielāka, un tieši tāpēc teorētiskais modelis patēriņu novērtē par zemu.
 
 \begin{figure}[htbp]
 \centering
@@ -326,7 +326,7 @@ Kā paredz formula \eqref{eq:vopt}, masa un rites pretestība maina tikai koefic
 \ifapgrmodelis
 \subsection{Modelis ar dzinēja apgriezieniem}
 
-Pielāgojot modeli \eqref{eq:willans} atsevišķiem mērījumiem, ieguvām $P_0 = \apgrPnul \pm \apgrPnulErr$~W, $k_n = \apgrKn \pm \apgrKnErr$~W/(apgr./min) un $\eta = \apgrEta \pm \apgrEtaErr$. Vidējā kvadrātiskā novirze ir \apgrRMSE{}~l/100~km, salīdzinot ar \klasRMSE{}~l/100~km klasiskajam modelim (\ref{fig:modeli}.~attēls). \aizpildit{vai $k_n$ ir būtiski lielāks par savu nenoteiktību? ja nē, dati neļauj droši pierādīt apgriezienu ietekmi}
+Pielāgojot modeli \eqref{eq:willans} atsevišķiem mērījumiem, ieguvām $P_0 = \apgrPnul \pm \apgrPnulErr$~W, $k_n = \apgrKn \pm \apgrKnErr$~W/(apgr./min) un $\eta = \apgrEta \pm \apgrEtaErr$. Vidējā kvadrātiskā novirze ir \apgrRMSE{}~l/100~km, salīdzinot ar \klasRMSE{}~l/100~km klasiskajam modelim (\ref{fig:modeli}.~attēls). Koeficients $k_n$ ir negatīvs un tikai nedaudz lielāks par savu nenoteiktību, kas fizikāli nav ticami (berzes zudumi ar apgriezieniem nevar samazināties). Iemesls ir noapaļotie apgriezienu nolasījumi, tāpēc mūsu dati neļauj pierādīt apgriezienu ietekmi.
 
 \begin{figure}[htbp]
 \centering
@@ -376,7 +376,9 @@ Kodam ir automātiskie testi (\texttt{python -m pytest}), kas pārbauda, ka:
 \begin{itemize}[nosep]
   \item \textbf{Brauciena dators} rāda patēriņu ar 0,1~l/100~km izšķirtspēju, un tā precizitāte nav zināma. To varētu pārbaudīt ar pilnas tvertnes metodi.
   \item \textbf{Konstanta lietderība $\eta$.} Patiesībā dzinēja lietderība ir atkarīga no slodzes un apgriezieniem, tāpēc mazos ātrumos modelis patēriņu var novērtēt par zemu.
-  \item \textbf{Vējš un slīpums} kompensējas tikai daļēji, ja vējš mērījumu laikā mainījās.
+  \item \textbf{Vējš un slīpums} netika mērīti. Tie kompensējas tikai daļēji, ja vējš mērījumu laikā mainījās.
+  \item \textbf{Apgriezieni} pierakstīti noapaļoti, tāpēc apgriezienu modeļa rezultāts nav ticams.
+  \item \textbf{Viens brauciens} vienā temperatūrā (2~°C), un daudzi atkārtojumi ir vienādi, tāpēc nenoteiktība ir novērtēta par zemu.
   \item \textbf{Auto parametri} ($C_d$, $A$, $C_{rr}$, $P_0$) ir novērtējumi, tāpēc pielāgotie fizikālie lielumi ir zināmi tikai līdz pieņemtajai $\eta$.
   \item \textbf{Bootstrap} ar 4 mērījumiem katrā ātrumā novērtē nenoteiktību par zemu, tāpēc intervāls ir apakšējais novērtējums.
   \item \textbf{Programma} derīga tikai nemainīgam ātrumam uz līdzena ceļa. Paātrinājums, pilsētas satiksme un auksts dzinējs modelī nav iekļauti.
@@ -393,7 +395,7 @@ Kodam ir automātiskie testi (\texttt{python -m pytest}), kas pārbauda, ka:
 \subsection*{Par rezultātiem}
 \begin{enumerate}[nosep]
   \item BMW E46 320i patēriņš uz attālumu ir vismazākais pie aptuveni \vOpt{}~km/h (\qMin{}~l/100~km), 95~\% intervāls \vOptLo{}--\vOptHi{}~km/h.
-  \item Modelis $Q = a/v + b + cv^2$ apraksta mērījumus ar vidējo novirzi \RMSEPiel{}~l/100~km. \aizpildit{vai tas ir mazāks par mērījumu nenoteiktību?}
+  \item Modelis $Q = a/v + b + cv^2$ apraksta mērījumus ar vidējo novirzi \RMSEPiel{}~l/100~km. Tas ir tādā pašā lielumā kā vidējo vērtību nenoteiktība (0,03--0,12~l/100~km), tātad modelis apraksta datus mērījumu precizitātes robežās.
   \item Maršrutā \marsruts{} braukšana \izmAtrais{}, nevis \izmLenais{}~km/h, ietaupa \izmStarpMin{}~min un maksā par \izmStarpEUR{}~EUR vairāk, t.\,i., aptuveni \stundasCena{}~EUR par stundu.
   \item Masa un riepas palielina patēriņu, bet optimālo ātrumu nemaina. Gaisa pretestība (jumta kaste, vējš) maina abus.
 \end{enumerate}

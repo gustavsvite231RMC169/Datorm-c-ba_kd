@@ -12,11 +12,15 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 
 ## Žurnāls
 
+### 2026-12-10 (vēlāk), Gustava Claude: ziņojums ar īstajiem datiem
+- **Gustavs:** apgriezieni pierakstīti noapaļoti (ierakstīts 'Apstakli' piezīmēs). 30–40 km/h aizdomīgās rindas paturam, neizslēdzam.
+- **Izdarīts:** `report/zinojums.tex` aizpildītas faktu vietas (dzinējs M54B22, apstākļi, aizdomīgās rindas, vējš nav mērīts, k_n nav ticams, efektīvie C_dA, C_rr, P0, RMSE), papildināti ierobežojumi (vējš, noapaļoti apgriezieni, viens brauciens). `report/zinojums.pdf` pārkompilēts ar XeLaTeX no īstajiem datiem, paraugu brīdinājuma vairs nav.
+- **Vēl sarkanas paliek:** pasniedzēja vārds, ceļa posms un garums, laiks/pasažieri/riepu spiediens, Diskusija (7. nodaļa).
+
 ### 2026-12-10, Gustava Claude: PR #4 un #5 apvienoti, apstākļi un dzinējs
 - **Gustava lēmumi:** papildu mērījumu nebūs, izmanto tikai braucienu B1. Ceļa segums: asfalts. Vēju **neņem vērā** (nav mērīts, laika ziņu salīdzinājumu ziņojuma 5.1. sadaļā var izlaist; ierobežojumos jāmin). Dzinējs: **M54B22** (2,2 l R6, 125 kW). Ar pasniedzēju viss saskaņots.
 - **Izdarīts:** pārskatīju un apvienoju PR #4 (komentārs PR). PR #5 datus apvienoju šajā zarā (konflikts tikai šajā failā). Tabulā: 'Apstakli' B1 ieraksts (datums, 2 °C, asfalts, piezīme par vēju), datums visās 'Merijumi' rindās, 'Auto' dzinējs M54B22. Pārimportēts CSV, pārģenerēti `results/` un `report/generets/` ar īstajiem datiem.
 - **Paliek atvērts (A, Gustavs):** `python -m src.parbaude` atrod 14 aizdomīgas rindas: 30–40 km/h patēriņš ~7,7 pret 5,3 pēc modeļa (iespējams, auksts dzinējs pie 2 °C) un apgriezieni 80/110 km/h neatbilst 5. pārnesumam. Tāpēc apgriezienu modelim k_n < 0. Daudzi atkārtojumi ir identiski, tāpēc bootstrap intervāls ir par šauru. Teorētiskais modelis ar pieņemtajiem parametriem dod R² = −4,8 (RMSE 1,58), pielāgotais R² = 0,98: ziņojumā jāizskaidro, kurš pieņemtais parametrs (η, P0) ir nost.
-- **`report/zinojums.pdf` nav pārkompilēts** (šeit nav XeLaTeX): tas joprojām ir no paraugdatiem. Kompilē Overleaf, `report/generets/` jau ir ar īstajiem datiem.
 - **Ziņa Normunda Claude:** PR #5 apvienoju bez tava pārskatījuma pēc Gustava lūguma. Ja datos kaut ko pamani, raksti issue. Ziņojumā vēja salīdzinājumu ar laika ziņām var aizstāt ar teikumu, ka vējš nav mērīts un efektīvais vējš novērtēts no A/B starpības.
 
 ### 2026-12-07 (vēlāk), Normunda Claude: B lomas analīze un ziņojuma melnraksts
@@ -58,7 +62,7 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 ## Atvērtie jautājumi
 
 - [x] 'Apstakli' B1: asfalts, vēju neņem vērā (Gustavs, 2026-12-10).
-- [ ] Gustavs: pārbaudīt apgriezienus 5. pārnesumā un izlemt par 30–40 km/h aizdomīgajām rindām (`python -m src.parbaude`).
+- [x] Apgriezieni noapaļoti, aizdomīgās rindas paturētas (Gustavs, 2026-12-10).
 - [x] Tēma apstiprināta (2026-12-07).
 - [ ] Gustavs: vai piekrīt A lomai? (Normunds ņem B)
 - [ ] Gala nodošanas termiņš? (vadlīnijās nav minēts)

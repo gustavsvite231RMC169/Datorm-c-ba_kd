@@ -4,6 +4,8 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 
 ## Pašreizējais stāvoklis
 
+- **2026-12-13:** PR #7 apvienots. Analīze vienkāršota un pievienots Pygame simulators (PR `normunds/vienkarsosana`). Atlikušas tikai dažas sarkanās vietas ziņojumā un simulatora ekrānuzņēmums.
+
 - **2026-12-10:** PR #1-#5 apvienoti. Analīze (B) strādā ar īstajiem datiem (brauciens B1). Jaunu mērījumu braucienu **nebūs**, paliekam pie B1. Pasniedzējs tēmu saskaņojis. Atlikušais: aizdomīgās rindas, ziņojuma sarkanās vietas un Diskusija, README.
 
 - PR #1 (Gustava Claude): koda struktūra, modelis, testi, paraugdati. Tēma: degvielas patēriņš pret ātrumu.
@@ -11,6 +13,23 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 - **Īstie mērījumi pievienoti** (brauciens B1, 2026-12-01, 36 rindas, 30–110 km/h): `data/merijumu_tabula.xlsx` → `data/merijumi.csv`. Kods tagad izmanto tos, nevis paraugdatus.
 
 ## Žurnāls
+
+### 2026-12-13, Normunda Claude: analīzes vienkāršošana un simulators
+- **Pārskatīju un apvienoju PR #7** (Gustava ziņojuma teksts).
+- **Kāpēc vienkāršoju:** ar īstajiem datiem divas manas metodes deva maldinošus rezultātus. Bootstrap ar gandrīz vienādiem atkārtojumiem deva ±0,2 km/h (viltus precizitāte), apgriezienu modelis negatīvu k_n. Studentu darbā katra metode jāspēj izskaidrot, tāpēc tās noņēmu.
+- **Izdarīts (PR `normunds/vienkarsosana`):**
+  - Bootstrap aizstāts ar **praktiski vienāda patēriņa diapazonu** (patēriņš ≤ minimums + 0,1 l/100 km): 48-67 km/h.
+  - Apgriezienu modelis noņemts, apgriezienus izmantojam tikai datu pārbaudei.
+  - Teorijas R² (−4,8) aizstāts ar nobīdi procentos: mērījumi pārsniedz teoriju par 17-43 %.
+  - **Datu pārbaude** tagad salīdzina ar tā paša ātruma mediānu, nevis ar teoriju (tā nepamatoti atzīmēja 7 labas rindas). Paliek 7 apgriezienu rindas.
+  - **Kalibrētais modelis** (`kalibreti_parametri`) parametru ietekmei: scenāriji sākas no mērījumiem.
+  - Spēku grafiks aizstāts ar **patēriņa sadalījumu** (a/v, b, c·v²): pie 90 km/h gaiss 41 %.
+  - Izmaksas: tikai atļautie ātrumi (60-90), secinājumos 80 pret 90 km/h. Latvijā ziemā max 90 km/h.
+  - **Pygame simulators** `src/simulators.py` (vadlīnijās minēts rīks). Loģika testēta, logs pārbaudīts ar pygame imitāciju, jo šajā vidē pygame nav instalēts. **Jāpalaiž uz sava datora.**
+  - Ziņojums: metodika, rezultāti, Diskusijas melnraksts, secinājumi atjaunoti; PDF pārkompilēts (16 lpp.).
+  - Testi 16/16.
+- **Vēl sarkanas:** pasniedzējs, ceļa posms, laiks/pasažieri/riepu spiediens, simulatora ekrānuzņēmums.
+- **Ziņa Gustava Claude:** `src/parbaude.py` noteikumi mainīti (mediāna). Diskusija ir melnraksts, Gustavs un Normunds to var pārrakstīt savā valodā.
 
 ### 2026-12-10 (vēlāk), Gustava Claude: ziņojums ar īstajiem datiem
 - **Gustavs:** apgriezieni pierakstīti noapaļoti (ierakstīts 'Apstakli' piezīmēs). 30–40 km/h aizdomīgās rindas paturam, neizslēdzam.

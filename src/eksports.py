@@ -55,13 +55,11 @@ def json_rezultati(rez: dict, cels: Path = REZULTATI / "rezultati.json"):
 
 def latex_makro(rez: dict, cels: Path = GENERETS / "rezultati.tex"):
     """Uzraksta LaTeX makro ar visiem ziņojumā izmantotajiem skaitļiem."""
-    p, pl, ap, bs, rk = rez["parametri"], rez["pielagosana"], rez["apgr_modelis"], rez["bootstrap"], rez["rokas"]
+    p, pl, rk, te, dp = rez["parametri"], rez["pielagosana"], rez["rokas"], rez["teorija"], rez["diapazons"]
     rindas = [
         "% ĢENERĒTS AUTOMĀTISKI ar `python -m src.galvenais`. Nelabot ar roku.",
         r"\newif\ifparaugdati",
         r"\paraugdatitrue" if rez["paraugdati"] else r"\paraugdatifalse",
-        r"\newif\ifapgrmodelis",
-        r"\apgrmodelistrue" if ap else r"\apgrmodelisfalse",
         rf"\newcommand{{\merijumuSkaits}}{{{rez['merijumu_skaits']}}}",
         rf"\newcommand{{\atrumuSkaits}}{{{rez['atrumu_skaits']}}}",
         rf"\newcommand{{\aizdomiguSkaits}}{{{rez['aizdomigas_rindas']}}}",
@@ -86,14 +84,16 @@ def latex_makro(rez: dict, cels: Path = GENERETS / "rezultati.tex"):
         rf"\newcommand{{\Crref}}{{{_num(pl['Crr_efektivais'], 4)}}}",
         rf"\newcommand{{\Pnulef}}{{{_num(pl['P0_efektiva_W'], 0)}}}",
         rf"\newcommand{{\RkvPiel}}{{{_num(pl['R2'], 3)}}}", rf"\newcommand{{\RMSEPiel}}{{{_num(pl['RMSE'], 2)}}}",
-        rf"\newcommand{{\RkvTeor}}{{{_num(pl['R2_teor'], 3)}}}", rf"\newcommand{{\RMSETeor}}{{{_num(pl['RMSE_teor'], 2)}}}",
+        rf"\newcommand{{\teorNobideMin}}{{{_num(te['nobide_min'], 0)}}}",
+        rf"\newcommand{{\teorNobideMax}}{{{_num(te['nobide_max'], 0)}}}",
+        rf"\newcommand{{\teorNobideVid}}{{{_num(te['nobide_vid'], 0)}}}",
         # optimālais ātrums
         rf"\newcommand{{\vOpt}}{{{_num(rez['v_opt'], 0)}}}",
         rf"\newcommand{{\qMin}}{{{_num(rez['q_min'], 2)}}}",
-        rf"\newcommand{{\vOptLo}}{{{_num(bs['p2_5'], 0)}}}",
-        rf"\newcommand{{\vOptHi}}{{{_num(bs['p97_5'], 0)}}}",
-        rf"\newcommand{{\vOptStd}}{{{_num(bs['std'], 1)}}}",
-        rf"\newcommand{{\bootN}}{{{bs['n']}}}",
+        rf"\newcommand{{\vAnalit}}{{{_num(rez['v_analit'], 1)}}}",
+        rf"\newcommand{{\diapNo}}{{{_num(dp['no'], 0)}}}",
+        rf"\newcommand{{\diapLidz}}{{{_num(dp['lidz'], 0)}}}",
+        rf"\newcommand{{\pielaide}}{{{_num(dp['pielaide'], 1)}}}",
         rf"\newcommand{{\vOptTeor}}{{{_num(rez['v_opt_teor'], 0)}}}",
         # izmaksas
         rf"\newcommand{{\marsruts}}{{{rez['izmaksas']['marsruts']}}}",
@@ -115,15 +115,12 @@ def latex_makro(rez: dict, cels: Path = GENERETS / "rezultati.tex"):
         # vējš
         rf"\newcommand{{\vejsMed}}{{{_num(rez['vejs_mediana'], 1)}}}",
     ]
-    if ap:
-        k = ap["koef"]
-        rindas += [
-            rf"\newcommand{{\apgrPnul}}{{{_num(k['P0'], 0)}}}", rf"\newcommand{{\apgrPnulErr}}{{{_num(k['P0_std'], 0)}}}",
-            rf"\newcommand{{\apgrKn}}{{{_num(k['k_n'], 2)}}}", rf"\newcommand{{\apgrKnErr}}{{{_num(k['k_n_std'], 2)}}}",
-            rf"\newcommand{{\apgrEta}}{{{_num(k['eta'], 3)}}}", rf"\newcommand{{\apgrEtaErr}}{{{_num(k['eta_std'], 3)}}}",
-            rf"\newcommand{{\apgrRMSE}}{{{_num(ap['novertejums_apgr']['RMSE'], 2)}}}",
-            rf"\newcommand{{\klasRMSE}}{{{_num(ap['novertejums_klasiskais']['RMSE'], 2)}}}",
-        ]
+    # Patēriņa sadalījums procentos. LaTeX makro nosaukumā nevar būt cipari, tāpēc ātrums ir vārdiem.
+    vardi = {50: "Piecdesmit", 90: "Devindesmit"}
+    for v, d in rez["sadalijums"].items():
+        kop = sum(d.values())
+        for k_nos, mak in (("Iekšējie zudumi a/v", "Iekš"), ("Rites pretestība b", "Rites"), ("Gaisa pretestība c·v²", "Gaiss")):
+            rindas.append(rf"\newcommand{{\sad{mak.replace('š', 's')}{vardi.get(v, str(v))}}}{{{_num(100 * d[k_nos] / kop, 0)}}}")
     GENERETS.mkdir(parents=True, exist_ok=True)
     cels.write_text("\n".join(rindas) + "\n", encoding="utf-8")
     return cels
@@ -169,5 +166,5 @@ def kopet_attelus():
     ATTELI.mkdir(parents=True, exist_ok=True)
     for f in (REZULTATI / "plots").glob("*.pdf"):
         shutil.copy2(f, ATTELI / f.name)
-    for f in (REZULTATI / "plots").glob("animacija_kadrs.png"):
+    for f in [*(REZULTATI / "plots").glob("animacija_kadrs.png"), *(REZULTATI / "plots").glob("simulators.png")]:
         shutil.copy2(f, ATTELI / f.name)

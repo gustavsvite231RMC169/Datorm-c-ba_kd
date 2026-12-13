@@ -22,13 +22,13 @@ def _saglabat(fig, nosaukums):
     return cels
 
 
-def paterins_pret_atrumu(apkopots, popt, p, v_opt=None, v_opt_intervals=None):
+def paterins_pret_atrumu(apkopots, popt, p, v_opt=None, diapazons=None):
     """Jautājums: kā patēriņš atkarīgs no ātruma un vai modelis atbilst mērījumiem?"""
     v = np.linspace(30, 130, 300)
     fig, ax = plt.subplots()
-    if v_opt_intervals is not None:
-        ax.axvspan(*v_opt_intervals, color=KRASAS["pelēka"], alpha=0.12,
-                   label="Optimālā ātruma 95 % intervāls (bootstrap)")
+    if diapazons is not None:
+        ax.axvspan(*diapazons, color=KRASAS["pelēka"], alpha=0.12,
+                   label="Patēriņš ≤ minimums + 0,1 l/100 km")
     ax.plot(v, modelis.teoretiskais_paterins(v, p), "--", color=KRASAS["papildu1"],
             label="Teorētiskais modelis (auto parametri)")
     ax.plot(v, modelis.empiriskais_modelis(v, *popt), color=KRASAS["modelis"],
@@ -62,20 +62,16 @@ def atlikumi(apkopots, popt, p):
     return _saglabat(fig, "atlikumi")
 
 
-def pretestibas_sadalijums(p):
-    """Jautājums: kurš pretestības spēks dominē pie kāda ātruma?"""
-    v = np.linspace(10, 140, 300)
-    f_gaisa, f_rites = modelis.pretestibas_speki(v, p)
+def paterina_sadalijums(v, sadalijums: dict):
+    """Jautājums: kur aiziet degviela pie katra ātruma?"""
     fig, ax = plt.subplots()
-    ax.stackplot(v, f_rites, f_gaisa, labels=["Rites pretestība", "Gaisa pretestība"],
-                 colors=[KRASAS["papildu2"], KRASAS["merijumi"]], alpha=0.75)
-    krustp = v[np.argmin(np.abs(f_gaisa - f_rites))]
-    ax.axvline(krustp, color=KRASAS["pelēka"], ls=":", label=f"Spēki vienādi pie ≈ {krustp:.0f} km/h")
+    ax.stackplot(v, *sadalijums.values(), labels=list(sadalijums.keys()),
+                 colors=[KRASAS["papildu2"], KRASAS["papildu1"], KRASAS["merijumi"]], alpha=0.8)
     ax.set_xlabel("Ātrums v, km/h")
-    ax.set_ylabel("Spēks F, N")
-    ax.set_title("Pretestības spēku sadalījums")
-    ax.legend(loc="upper left")
-    return _saglabat(fig, "pretestibas_sadalijums")
+    ax.set_ylabel("Patēriņš Q, l/100 km")
+    ax.set_title("Kur aiziet degviela (pielāgotais modelis)")
+    ax.legend(loc="upper center", fontsize=9)
+    return _saglabat(fig, "paterina_sadalijums")
 
 
 def izmaksas_pret_laiku(atrumi, izmaksas, laiks_h, marsruts):
@@ -99,25 +95,9 @@ def parametru_ietekme(v, liknes: dict):
         ax.plot(v, q, ls=ls, color=kr, lw=lw, label=nos)
     ax.set_xlabel("Ātrums v, km/h")
     ax.set_ylabel("Patēriņš Q, l/100 km")
-    ax.set_title("Parametru ietekme uz patēriņu (teorētiskais modelis)")
+    ax.set_title("Parametru ietekme uz patēriņu (kalibrētais modelis)")
     ax.legend(fontsize=9)
     return _saglabat(fig, "parametru_ietekme")
-
-
-def optimala_atruma_sadalijums(paraugi, v_opt):
-    """Jautājums: cik droši zinām visekonomiskāko ātrumu?"""
-    fig, ax = plt.subplots()
-    ax.hist(paraugi, bins=30, color=KRASAS["merijumi"], alpha=0.85, edgecolor="white")
-    lo, hi = np.percentile(paraugi, [2.5, 97.5])
-    ax.axvline(v_opt, color=KRASAS["modelis"], lw=2, label=f"No visiem datiem: {v_opt:.1f} km/h")
-    for x in (lo, hi):
-        ax.axvline(x, color=KRASAS["pelēka"], ls="--")
-    ax.plot([], [], color=KRASAS["pelēka"], ls="--", label=f"95 % intervāls: {lo:.0f}…{hi:.0f} km/h")
-    ax.set_xlabel("Optimālais ātrums v_opt, km/h")
-    ax.set_ylabel("Bootstrap atkārtojumu skaits")
-    ax.set_title("Optimālā ātruma nenoteiktība")
-    ax.legend()
-    return _saglabat(fig, "optimala_atruma_sadalijums")
 
 
 def virzieni(df):
@@ -134,21 +114,3 @@ def virzieni(df):
     ax.set_title("Mērījumi pa virzieniem")
     ax.legend()
     return _saglabat(fig, "virzieni")
-
-
-def modelu_salidzinajums(rez: dict):
-    """Jautājums: vai modelis ar apgriezieniem apraksta mērījumus labāk nekā klasiskais?"""
-    q = rez["q_merits"]
-    fig, ax = plt.subplots(figsize=(5.2, 4.8))
-    robezas = [q.min() * 0.95, q.max() * 1.05]
-    ax.plot(robezas, robezas, color=KRASAS["pelēka"], lw=1, label="Ideāla sakritība")
-    ax.plot(q, rez["q_klasiskais"], "o", color=KRASAS["modelis"], alpha=0.8,
-            label=f"Klasiskais a/v + b + c·v² (RMSE {rez['novertejums_klasiskais']['RMSE']:.2f})")
-    ax.plot(q, rez["q_apgr"], "s", color=KRASAS["papildu1"], alpha=0.8,
-            label=f"Ar apgriezieniem (RMSE {rez['novertejums_apgr']['RMSE']:.2f})")
-    ax.set_xlim(robezas); ax.set_ylim(robezas)
-    ax.set_xlabel("Izmērītais patēriņš, l/100 km")
-    ax.set_ylabel("Modeļa patēriņš, l/100 km")
-    ax.set_title("Modeļu salīdzinājums")
-    ax.legend(fontsize=9)
-    return _saglabat(fig, "modelu_salidzinajums")

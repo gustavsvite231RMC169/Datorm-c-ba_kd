@@ -117,7 +117,9 @@ def main(ar_animaciju=True):
         grafiki.virzieni(merijumi),
     ]
     if ar_animaciju:
-        celi.append(animacija.izveidot_animaciju(paterins_fn, p["degvielas_cena"]))
+        celi.append(animacija.izveidot_animaciju(paterins_fn, p["degvielas_cena"], atrumi=IZMAKSU_PARIS,
+                                                 attalums_km=ATTALUMS_KM,
+                                                 marsruts=tuple(MARSRUTS.split("–"))))
     for c in celi:
         print("Saglabāts:", c)
 

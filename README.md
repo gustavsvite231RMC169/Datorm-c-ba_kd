@@ -38,7 +38,7 @@ Teorija īsumā:
 │   ├── dati.py                 CSV nolasīšana, vidējās vērtības un nenoteiktības
 │   ├── parbaude.py             aizdomīgu mērījumu atrašana, IZSLĒGT atzīmes
 │   ├── modelis.py              fizikālais modelis, curve_fit, optimālais ātrums, izmaksas, vējš, kalibrētais modelis
-│   ├── analize.py              patēriņa sadalījums, parametru ietekme, teorijas nobīde, rokas aprēķins, vējš
+│   ├── analize.py              patēriņa sadalījums, parametru ietekme, teorijas nobīde, pārbaudes aprēķins, vējš
 │   ├── simulators.py           interaktīvs Pygame simulators (python -m src.simulators)
 │   ├── grafiki.py              grafiki → results/plots/ (PNG un PDF)
 │   ├── animacija.py            divu auto animācija → results/animations/

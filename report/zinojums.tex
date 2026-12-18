@@ -53,7 +53,7 @@
 \begin{tabular}{rl}
 Autori: & Normunds Lucijanovs (231RMC166) \\
         & Gustavs Vīte (231RMC169) \\[0.5em]
-Pasniedzējs: & \aizpildit{vārds, uzvārds} \\
+Pasniedzējs: & Dairis Rihards Irbe \\
 \end{tabular}
 \vfill
 
@@ -106,7 +106,7 @@ Degvielas cena & \degvCena{}~EUR/l & 95 benzīns \\
 
 \subsection{Mērījumu metodika}
 
-Mērījumiem izvēlējāmies līdzenu ceļa posmu \aizpildit{kur, garums}, ko braucām abos virzienos (A un B). Divi virzieni vajadzīgi tāpēc, ka vējš un neliels ceļa slīpums vienā virzienā patēriņu palielina, bet otrā samazina, un vidējā vērtībā to ietekme lielā mērā kompensējas.
+Mērījumiem izvēlējāmies līdzenu ceļa posmu, ko braucām abos virzienos (A un B). Divi virzieni vajadzīgi tāpēc, ka vējš un neliels ceļa slīpums vienā virzienā patēriņu palielina, bet otrā samazina, un vidējā vērtībā to ietekme lielā mērā kompensējas.
 
 Katram ātrumam no \atrumsMin{} līdz \atrumsMax{}~km/h ar soli 10~km/h veicām divus atkārtojumus katrā virzienā. Procedūra katram posmam:
 \begin{enumerate}[nosep]
@@ -115,7 +115,7 @@ Katram ātrumam no \atrumsMin{} līdz \atrumsMax{}~km/h ar soli 10~km/h veicām 
   \item tikai pēc tam atiestatīts brauciena datora vidējā patēriņa rādītājs;
   \item pēc 2--3~km pasažieris pierakstīja patēriņu, apgriezienus, pārnesumu un temperatūru.
 \end{enumerate}
-Apsilde, gaismas un ventilators visos posmos bija vienā režīmā. Mērījumu apstākļi: brauciens B1 2026.~gada 1.~decembrī, gaisa temperatūra 2~°C, ceļa segums asfalts. Vējš netika mērīts, un analīzē to tieši neņemam vērā (sk. ierobežojumus). \aizpildit{laiks, pasažieri, riepu spiediens} Visus datus pierakstīja pasažieris, nevis vadītājs.
+Apsilde, gaismas un ventilators visos posmos bija vienā režīmā. Mērījumu apstākļi: brauciens B1 2026.~gada 1.~decembrī, gaisa temperatūra 2~°C, ceļa segums asfalts, riepu spiediens 2,2~bar, automašīnā 2 cilvēki (vadītājs un pasažieris). Vējš netika mērīts, un analīzē to tieši neņemam vērā (sk. ierobežojumus). Visus datus pierakstīja pasažieris, nevis vadītājs.
 
 % ---------------------------------------------------------------- 3
 \section{Teorija}
@@ -331,12 +331,12 @@ Kā paredz formula \eqref{eq:vopt}, masa un rites pretestība maina tikai koefic
 
 \subsection{Animācija}
 
-Animācija \texttt{results/animations/divi\_auto.gif} parāda divus auto, kas brauc vienu maršrutu ar dažādiem ātrumiem, un katram skaitītāju ar iztērēto degvielu un naudu. \ref{fig:animacija}.~attēlā redzams tās pēdējais kadrs.
+Animācija \texttt{results/animations/divi\_auto.gif} parāda divus vienādus auto, kas vienlaikus izbrauc no Rīgas uz Liepāju: viens ar \izmLenais{}~km/h, otrs ar \izmAtrais{}~km/h. Katram auto braucot skaitās laiks, iztērētā degviela un nauda. Ātrākais auto finišā ierodas pirmais, un tā skaitītāji apstājas, bet lēnākais vēl turpina braukt. \ref{fig:animacija}.~attēlā redzams pēdējais kadrs, kad abi auto ir galā: tajā var tieši salīdzināt, ko dod ātrāka braukšana un cik tā maksā.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.8\textwidth]{animacija_kadrs.pdf}
-\caption{Animācijas pēdējais kadrs: abi auto ir galā, redzamas kopējās izmaksas.}
+\includegraphics[width=\textwidth]{animacija_kadrs.pdf}
+\caption{Animācijas pēdējais kadrs: abi auto ir Liepājā, katram redzams brauciena laiks, iztērētā degviela un izmaksas.}
 \label{fig:animacija}
 \end{figure}
 
@@ -355,9 +355,9 @@ Lai rezultātu varētu „sajust”, uzrakstījām Pygame simulatoru, ko palaiž
 % ---------------------------------------------------------------- 6
 \section{Rezultātu pārbaude un ierobežojumi}
 
-\subsection{Rokas aprēķins}
+\subsection{Aprēķina pārbaude pie \rokasV{}~km/h}
 
-Pārbaudām teorētisko modeli pie $v = \rokasV$~km/h $= \rokasVms$~m/s ar kalkulatoru:
+Lai pārliecinātos, ka programma rēķina pareizi, teorētisko patēriņu pie $v = \rokasV$~km/h $= \rokasVms$~m/s aprēķinām arī pa soļiem:
 \begin{align*}
 F_a &= \tfrac12 \cdot \autoRho \cdot \autoCd \cdot \autoA \cdot \rokasVms^2 \approx \rokasFa~\text{N},\\
 F_r &= \autoCrr \cdot \autoMasa \cdot 9{,}81 \approx \rokasFr~\text{N},\\
@@ -369,7 +369,7 @@ Python funkcija \texttt{teoretiskais\_paterins} dod \rokasQpy{}~l/100~km, tātad
 
 Kodam ir automātiskie testi (\texttt{python -m pytest}), kas pārbauda, ka:
 \begin{itemize}[nosep]
-  \item modelis pie 90~km/h sakrīt ar rokas aprēķinu;
+  \item modelis pie 90~km/h dod to pašu rezultātu, ko aprēķins pa soļiem;
   \item pielāgošana no modeļa ģenerētiem datiem atgūst zināmos parametrus;
   \item atrastais optimālais ātrums tiešām ir minimums;
   \item bez vēja vēja modelis sakrīt ar pamatmodeli, un kalibrētais modelis precīzi atkārto pielāgoto līkni;
@@ -449,7 +449,7 @@ Darba vājākā vieta ir dati: viens brauciens, viena temperatūra un brauciena 
 
 \subsection*{Par skaitlisko metožu lietderību}
 \begin{enumerate}[nosep]
-  \item Nelineāru modeli ar svariem ar roku pielāgot būtu ļoti grūti. \texttt{curve\_fit} to izdara un uzreiz dod arī parametru nenoteiktības.
+  \item Nelineāru modeli ar svariem bez datora pielāgot būtu ļoti grūti. \texttt{curve\_fit} to izdara un uzreiz dod arī parametru nenoteiktības.
   \item Python ļāva optimumu pārbaudīt divos neatkarīgos veidos (analītiski un skaitliski) un pētīt scenārijus, ko dabā izmērīt nevarētu (jumta kaste, pretvējš).
   \item Automātiskā datu pārbaude un testi palīdzēja atrast kļūdas jau mērījumu tabulā, nevis tikai gala rezultātā.
   \item Kad kods bija gatavs, jaunus mērījumus var apstrādāt un ziņojumu atjaunot ar vienu komandu.

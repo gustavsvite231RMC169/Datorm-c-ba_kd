@@ -398,13 +398,49 @@ Kodam ir automātiskie testi (\texttt{python -m pytest}), kas pārbauda, ka:
 % ---------------------------------------------------------------- 7
 \section{Diskusija}
 
-Mērījumi apstiprināja gaidīto U formu: patēriņš ir vislielākais lēnākajā ātrumā, samazinās līdz minimumam ap \vOpt{}~km/h un tad atkal aug. Pārsteidza tas, cik minimums ir lēzens. Viss diapazons no \diapNo{} līdz \diapLidz{}~km/h ir praktiski vienlīdz ekonomisks, tāpēc ikdienā svarīgāk ir nebraukt ļoti lēni zemā pārnesumā vai ļoti ātri, nevis precīzi turēt kādu „ideālo” ātrumu.
+\subsection{Vai patēriņa līknei ir U forma}
 
-Lielākā atšķirība starp teoriju un mērījumiem ir tā, ka teorija patēriņu novērtē par zemu, un visvairāk mazos ātrumos. Mūsuprāt, galvenais iemesls ir pieņēmums par nemainīgu lietderību $\eta$. Lēni braucot, dzinējs ir maz noslogots un strādā neefektīvi, tāpēc reālais patēriņš ir lielāks. Efektīvie parametri to apstiprina: $C_dA$ gandrīz sakrīt ar literatūru, tātad aerodinamiku modelis apraksta labi, bet rites pretestība un iekšējie zudumi ir lielāki par pieņemtajiem. To var izskaidrot ar ziemas apstākļiem: 2~°C, auksta eļļa un ziemas riepas.
+Jā. Mērījumi apstiprina gaidīto U formu: patēriņš ir vislielākais lēnākajā ātrumā (30~km/h, 7,65~l/100~km), samazinās līdz minimumam un tad vienmērīgi aug līdz 8,25~l/100~km pie 110~km/h (\ref{tab:apkopojums}.~tabula). Mazākā izmērītā vidējā vērtība ir pie 50~km/h (6,25~l/100~km), bet pielāgotā modeļa minimums ir pie \vOpt{}~km/h. Tas nav pretrunā: starpība starp 50 un 60~km/h ir tikai 0,05~l/100~km, mazāka par brauciena datora izšķirtspēju 0,1~l/100~km. Tāpēc godīgāk ir runāt nevis par vienu „ideālo” ātrumu, bet par diapazonu \diapNo{}--\diapLidz{}~km/h, kurā patēriņš ar mūsu mērinstrumentu nav atšķirams no minimuma.
 
-Izmaksu rezultāts ir praktiski noderīgs. Braucot 90, nevis 80~km/h, maršrutā \marsruts{} ietaupām \izmStarpMin{}~minūtes par aptuveni \izmStarpEUR{}~EUR, tātad stunda maksā ap \stundasCena{}~EUR. Lielākajai daļai cilvēku laiks ir vērtīgāks, tāpēc ekonomijas dēļ lēnāk braukt nav vērts. Daudz vairāk patēriņu ietekmē apstākļi, ko vadītājs nevar izvēlēties: parametru izpētē pretvējš 5~m/s palielina patēriņu vairāk nekā jumta kaste vai papildu pasažieri.
+U formas cēlonis redzams patēriņa sadalījumā (\ref{fig:sadalijums}.~attēls): lēni braucot lielāko daļu degvielas patērē dzinēja iekšējie zudumi, jo tie rodas katru sekundi neatkarīgi no nobrauktā attāluma, bet ātri braucot gaisa pretestība, kas aug ar $v^2$.
 
-Darba vājākā vieta ir dati: viens brauciens, viena temperatūra un daudzi vienādi atkārtojumi. Tāpēc mūsu rezultāti raksturo tieši šo auto šajos apstākļos, un vasarā patēriņš visticamāk būtu mazāks.
+\subsection{Teorētiskais un pielāgotais modelis}
+
+Pielāgotais modelis apraksta mērījumus ar vidējo novirzi \RMSEPiel{}~l/100~km, kas ir tikpat liela kā brauciena datora izšķirtspēja. Labāku sakritību ar šiem datiem nevar ne sagaidīt, ne pārbaudīt. Teorētiskais modelis ar pieņemtajiem parametriem pareizi paredz līknes formu, bet ir zemāks par mērījumiem visos ātrumos: par 17~\% pie 110~km/h un par 43~\% pie 30~km/h. Absolūti starpība ir aptuveni 1,2--1,3~l/100~km lielos ātrumos un pieaug līdz 2,3~l/100~km pie 30~km/h. Tātad starpībai ir divas daļas: gandrīz nemainīga daļa visos ātrumos un papildu daļa mazos ātrumos.
+
+Nemainīgā daļa nozīmē, ka modelī trūkst zudumu, kas nav atkarīgi no ātruma (koeficients $b$). Papildu daļa mazos ātrumos nozīmē, ka par mazu ir novērtēti iekšējie zudumi (koeficients $a$). Mūsuprāt, galvenais iemesls ir pieņēmums par nemainīgu lietderību $\eta$: lēni braucot, dzinējs ir maz noslogots un strādā mazāk efektīvi, tāpēc reālais patēriņš ir lielāks. Pie 30~km/h auto brauca 2.~pārnesumā, kur apgriezieni uz vienu km/h ir lielāki un līdz ar to arī berzes zudumi. Pie 2~°C uz to vēl uzliekas auksta eļļa. Iespējams, daļu no starpības mazos ātrumos rada arī dzinējs, kas brauciena sākumā vēl nebija pilnībā iesildīts, bet mērījumu secību un dzinēja temperatūru mēs nepierakstījām, tāpēc to pārbaudīt nevaram.
+
+Lielāki iekšējie zudumi izskaidro arī, kāpēc teorētiskais optimums (\vOptTeor{}~km/h) ir zemāks par izmērīto (\vOpt{}~km/h). Pēc \eqref{eq:vopt} $v_{\text{opt}} \propto (a/c)^{1/3}$. Pielāgotajā modelī $P_0$ ir 1,52 reizes lielāks, bet $C_dA$ tikai 1,05 reizes lielāks nekā pieņemts, tātad $v_{\text{opt}}$ jāpalielinās $(1{,}52/1{,}05)^{1/3} \approx 1{,}13$ reizes: $50{,}5 \cdot 1{,}13 \approx 57$~km/h. Tas precīzi sakrīt ar pielāgoto vērtību, tātad optimuma nobīdi pilnībā izskaidro iekšējo zudumu novērtējums.
+
+\subsection{Vai efektīvie parametri ir ticami}
+
+\textbf{$C_dA = \CdAef$~m$^2$} ir tikai par aptuveni 5~\% lielāks nekā pieņemtie $0{,}29 \cdot 2{,}0 = 0{,}58$~m$^2$. Tas ir ticams: $C_d$ un frontālais laukums ir novērtējumi, un aukstā gaisa blīvums pie 2~°C ir nedaudz lielāks par pieņemto. Tātad gaisa pretestību modelis apraksta labi, un to nosaka galvenokārt lielo ātrumu mērījumi.
+
+\textbf{$C_{rr} = \Crref$} ir par aptuveni trešdaļu lielāks nekā pieņemtais \autoCrr{}. Tas joprojām ir vieglā auto riepām ticamā lielumā, un aukstumā riepas un ceļš rada lielāku pretestību. Tomēr šis ir \emph{efektīvais} koeficients: tajā iekļauti visi no ātruma neatkarīgie zudumi, arī pārnesumkārbā un gultņos, un arī $\eta$ kļūda. Tāpēc to nevar uzskatīt par tīru riepu īpašību.
+
+\textbf{$P_0 = \Pnulef$~W} pirmajā brīdī izskatās liels, bet tā ir degvielas jauda. Dalot ar degvielas enerģijas blīvumu, tas atbilst $12\,195~\text{W} / 32~\text{MJ/l} \approx 1{,}37$~l/h, tātad dzinējs bez slodzes patērē aptuveni 1,4~litrus stundā. Pieņemtie 8000~W atbilst 0,9~l/h. Aukstam dzinējam, kurš iesilšanas laikā saņem bagātāku maisījumu, šāda starpība ir ticama. To varētu tieši pārbaudīt, nolasot tukšgaitas patēriņu stundā no brauciena datora, kad auto stāv.
+
+Visi trīs lielumi ir atgūti pie pieņemtās $\eta = \autoEta$. Ja patiesā lietderība būtu cita, visi trīs mainītos proporcionāli. Tāpēc absolūtās vērtības ir zināmas tikai līdz $\eta$ precizitātei, bet to attiecības un secinājums, ka teorijā visvairāk novērtēti par zemu tieši iekšējie zudumi, no $\eta$ nav atkarīgi.
+
+\subsection{Ko izmaksu rezultāts nozīmē ikdienā}
+
+Maršrutā \marsruts{} braukšana \izmAtrais{}, nevis \izmLenais{}~km/h, ietaupa \izmStarpMin{}~minūtes un maksā par \izmStarpEUR{}~EUR vairāk, tātad ietaupītā stunda maksā aptuveni \stundasCena{}~EUR. Uz 1000~km tas ir ap 7~EUR un 83~minūtes. Vai tas ir to vērts, katrs izlemj pats, bet starpība vienā braucienā ir mazāka par vienas kafijas cenu. Tīri ekonomisku iemeslu braukt lēnāk par atļauto ātrumu uz šosejas praktiski nav.
+
+Svarīgi, ka katri nākamie 10~km/h maksā dārgāk: pārejot no 60 uz 70~km/h, ietaupītā stunda maksā ap 1~EUR, no 70 uz 80~km/h ap 2,8~EUR, bet no 80 uz 90~km/h jau \stundasCena{}~EUR (\ref{tab:izmaksas}.~tabula). Laiks, ko ietaupa, turpretī samazinās. Ja šo tendenci turpina, braukšana virs atļautā ātruma ir arī ekonomiski aizvien mazāk izdevīga, pat neņemot vērā drošību un sodus.
+
+Praktiski vēl svarīgāki ir apstākļi un auto stāvoklis (\ref{tab:ietekme}.~tabula). Par 20~\% lielāka rites pretestība, piemēram, no par zemu piepumpētām riepām, palielina patēriņu par 7,5~\%, t.\,i., vairāk nekā braukšana 90, nevis 80~km/h (izmaksas maršrutam pieaug par 6,4~\%). Pretvējš 5~m/s palielina patēriņu par 18~\%. Tātad riepu spiediena pārbaude ietaupa vairāk nekā lēnāka braukšana, un tas neprasa nekādu papildu laiku.
+
+\subsection{Kas mūs pārsteidza}
+
+\begin{itemize}[nosep]
+  \item \textbf{Cik lēzens ir minimums.} Gaidījām vienu skaidru optimālo ātrumu, bet patēriņš ir praktiski vienāds ap 20~km/h platā diapazonā.
+  \item \textbf{Cik daudz teorija kļūdās.} Ar tipiskiem novērtētiem parametriem teorētiskais modelis novērtē patēriņu par zemu vidēji par \teorNobideVid{}~\%. Bez mērījumiem un pielāgošanas mēs to nebūtu pamanījuši.
+  \item \textbf{Vienādi atkārtojumi.} Daudzos ātrumos visi četri nolasījumi bija vienādi. Tas nenozīmē, ka mērījums ir ļoti precīzs, bet gan to, ka brauciena dators patēriņu noapaļo līdz 0,1~l/100~km. Tāpēc aprēķinātā nenoteiktība ir mazāka par patieso, un tieši tāpēc atteicāmies no bootstrap optimālā ātruma intervāla, kas izskatījās nepamatoti šaurs.
+  \item \textbf{Masa gandrīz neietekmē.} Papildu 200~kg palielina patēriņu tikai par 5~\% un optimālo ātrumu nemaina vispār, bet vējš maina abus. Ikdienā vairāk tiek domāts par bagāžu nekā par vēju, kaut gan pēc mūsu rezultātiem jābūt otrādi.
+  \item \textbf{Virzieni sakrita.} No virzienu starpības efektīvais vējš sanāca tikai \vejsMed{}~m/s, tātad, braucot turp un atpakaļ, vējš un slīpums labi kompensējās.
+\end{itemize}
+
+Darba vājākā vieta ir dati: viens brauciens, viena temperatūra un brauciena datora noapaļošana. Tāpēc mūsu skaitliskie rezultāti raksturo tieši šo auto ziemas apstākļos, un vasarā patēriņš visticamāk būtu mazāks. Secinājumi par līknes formu, lēzeno minimumu un ietaupītā laika cenu tomēr, mūsuprāt, ir vispārīgi.
 
 % ---------------------------------------------------------------- 8
 \section{Secinājumi}

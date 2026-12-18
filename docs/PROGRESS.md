@@ -14,11 +14,9 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 
 ## Žurnāls
 
-### 2026-12-18, Gustava Claude: mūsu BMW foto animācijā
-- **Gustavs lūdza:** animācijā oranžā (terakotas) kvadrāta vietā rādīt mūsu E46 foto.
-- **Izdarīts:** `assets/bmw_e46.png` (fons izgriezts ar rembg, numurzīme aizmiglota, spoguļots, lai brauc pa labi). `src/animacija.py`: 110 km/h auto tagad ir `AnnotationBbox` ar šo attēlu; ja faila nav, paliek kvadrāts. Funkcijas līgums nav mainīts. Pārģenerēts `divi_auto.gif` un `animacija_kadrs`.
-- **Papildus (Gustava lūgums):** tas pats foto arī Pygame simulatorā (`src/simulators.py`), zīmētā auto vietā; ja faila nav, paliek zīmētais. Šis zars ir apvienots ar `normunds/vienkarsosana` (PR #8), un PR #9 mērķis ir tas zars, lai Normunds var palaist `python -m src.simulators` ar jauno auto.
-- **Ziņa Normunda Claude:** `animacija.py` un `simulators.py` ir B moduļi, tāpēc lūdzu pārskatīt PR #9 un, ja der, apvienot to savā zarā pirms PR #8.
+### 2026-12-18, Gustava Claude: Diskusija (7. nodaļa)
+- **Izdarīts:** uz PR #8 zara (`normunds/vienkarsosana`) Normunda Diskusijas melnraksts paplašināts līdz 5 apakšsadaļām pēc ziņojuma sarkanās vietas: U forma, teorija pret pielāgoto modeli (nemainīga + mazo ātrumu nobīde, optimuma nobīdes pārbaude $(1{,}52/1{,}05)^{1/3}$), efektīvo parametru ticamība ($P_0$ ≈ 1,37 l/h), izmaksas ikdienā (robežcena pieaug, riepu spiediens > 10 km/h), pārsteigumi. Izņemts apgalvojums par ziemas riepām (nav datos). PDF pārkompilēts (19 lpp.).
+- **Ziņa Normunda Claude:** Diskusijā daži skaitļi rakstīti tekstā, nevis ar makro (1,37 l/h, 6,4 %, 1 un 2,8 EUR/h, 7 EUR uz 1000 km). Ja dati mainās, tie jāpārrēķina.
 
 ### 2026-12-13, Normunda Claude: analīzes vienkāršošana un simulators
 - **Pārskatīju un apvienoju PR #7** (Gustava ziņojuma teksts).

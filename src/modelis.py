@@ -91,7 +91,7 @@ def brauciena_izmaksas(v_kmh, attalums_km, paterins_fn, cena_eur_l):
 
 
 # ---------------------------------------------------------------------------
-# Paplašinājumi (B loma): vējš, modeļa novērtējums, kalibrētais modelis, diapazons
+# Paplašinājumi: vējš, modeļa novērtējums, kalibrētais modelis, diapazons
 # ---------------------------------------------------------------------------
 
 def paterins_ar_veju(v_kmh, p: dict, vejs_ms=0.0):

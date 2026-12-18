@@ -1,4 +1,4 @@
-"""Pārbaudes B lomas paplašinājumiem: vējš, novērtējums, kalibrētais modelis,
+"""Pārbaudes modeļa paplašinājumiem: vējš, novērtējums, kalibrētais modelis,
 praktiskais diapazons, sadalījums, parametru ietekme, rokas aprēķins un datu pārbaude."""
 from __future__ import annotations
 import numpy as np
@@ -102,14 +102,12 @@ def test_parbaude_atrod_ieliktās_kļūdas():
     assert aizdomigas == {5, 10}
 
 
-def test_izslegtas_rindas_un_paraugu_atpazisana():
+def test_izslegtas_rindas_netiek_izmantotas():
     df = pd.DataFrame({"atrums_kmh": [50, 50, 60], "virziens": ["A", "B", "A"],
                        "paterins_l100km": [5.0, 5.1, 9.9],
                        "piezimes": ["", None, "IZSLĒGT: nav atiestatīts rādītājs"]})
-    izmantot, izslegtie, paraugs = parbaude.atdalit_izslegtos(df)
-    assert len(izmantot) == 2 and len(izslegtie) == 1 and not paraugs
-    _, _, paraugs = parbaude.atdalit_izslegtos(df.assign(piezimes="PARAUGS"))
-    assert paraugs
+    izmantot, izslegtie = parbaude.atdalit_izslegtos(df)
+    assert len(izmantot) == 2 and len(izslegtie) == 1
 
 
 def test_simulatora_brauciens_skaita_degvielu_pareizi():

@@ -15,7 +15,6 @@ bet analīzē netiek izmantota, un ziņojumā tiek norādīts izslēgto skaits.
 """
 from __future__ import annotations
 import sys
-import warnings
 
 import numpy as np
 import pandas as pd
@@ -34,15 +33,8 @@ SADALIJUMA_ATRUMI = (50, 90)
 
 def main(ar_animaciju=True):
     p = dati.nolasit_auto_parametrus()
-    csv_tukss = pd.read_csv(dati.MERIJUMI).empty
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")  # brīdinājumu par paraugdatiem izdrukājam paši zemāk
-        visi = dati.nolasit_merijumus()
-    merijumi, izslegtie, paraugs_atzime = parbaude.atdalit_izslegtos(visi)
-    paraugdati = csv_tukss or paraugs_atzime
-    if paraugdati:
-        print("!" * 70 + "\n! UZMANĪBU: tiek izmantoti PARAUGDATI (tukšs data/merijumi.csv vai piezīmēs PARAUGS).\n"
-              "! Rezultātus nedrīkst izmantot ziņojumā.\n" + "!" * 70 + "\n")
+    visi = dati.nolasit_merijumus()
+    merijumi, izslegtie = parbaude.atdalit_izslegtos(visi)
 
     # 0. Datu pārbaude: visās rindās un pēc izslēgšanas
     aizdomigas_visas = int(parbaude.parbaudit(visi, p)["aizdomigs"].sum())
@@ -131,7 +123,6 @@ def main(ar_animaciju=True):
 
     # 9. Eksports
     rez = {
-        "paraugdati": paraugdati,
         "merijumu_skaits": int(merijumi["paterins_l100km"].notna().sum()),
         "atrumu_skaits": int(apkopots["atrums_kmh"].nunique()),
         "atrums_min": float(apkopots["atrums_kmh"].min()),

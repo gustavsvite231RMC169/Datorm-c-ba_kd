@@ -1,4 +1,4 @@
-"""Papildu analīze (B loma): parametru ietekme, patēriņa sadalījums,
+"""Papildu analīze: parametru ietekme, patēriņa sadalījums,
 teorijas nobīde, rokas aprēķins un vēja novērtējums.
 
 Funkcijas izmanto tikai src/dati.py un src/modelis.py līguma funkcijas.

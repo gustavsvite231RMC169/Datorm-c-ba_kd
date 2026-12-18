@@ -25,17 +25,16 @@ from src import dati, modelis
 
 
 def atdalit_izslegtos(df: pd.DataFrame):
-    """Atdala rindas, kuru piezīmēs ir "IZSLĒGT", un atpazīst paraugdatus.
+    """Atdala rindas, kuru piezīmēs ir "IZSLĒGT".
 
     Kļūdainu mērījumu, ko nevar izlabot, nedzēš, bet tabulas piezīmēs atzīmē
     "IZSLĒGT: iemesls". Tā rinda paliek datos, bet analīzē netiek izmantota.
 
-    Atgriež (izmantojamie mērījumi, izslēgtās rindas, vai piezīmēs ir PARAUGS/SINTĒTISKI).
+    Atgriež (izmantojamie mērījumi, izslēgtās rindas).
     """
     piez = df.get("piezimes", pd.Series("", index=df.index)).fillna("").astype(str)
     izsl = piez.str.contains("IZSLĒGT|IZSLEGT", case=False, regex=True)
-    paraugs = bool(piez.str.contains("PARAUGS|SINTĒTISKI", case=False, regex=True).any())
-    return df[~izsl].reset_index(drop=True), df[izsl], paraugs
+    return df[~izsl].reset_index(drop=True), df[izsl]
 
 
 def parbaudit(df: pd.DataFrame, p: dict, apaksa=0.5, augsa=2.0,
@@ -97,7 +96,7 @@ def main() -> int:
     visi = dati.nolasit_merijumus()
     # CSV rindu numuri attiecas uz visiem datiem, tāpēc tos saglabājam pirms izslēgšanas
     visi = visi.assign(_csv_rinda=visi.index + 2)
-    df, izslegtie, _ = atdalit_izslegtos(visi)
+    df, izslegtie = atdalit_izslegtos(visi)
     for _, r in izslegtie.iterrows():
         print(f"Izslēgta (CSV rinda {r['_csv_rinda']}): {r['atrums_kmh']:g} km/h {r['virziens']}: {r['piezimes']}")
     rez = parbaudit(df, p)

@@ -59,8 +59,6 @@ def latex_makro(rez: dict, cels: Path = GENERETS / "rezultati.tex"):
     p, pl, rk, te, dp = rez["parametri"], rez["pielagosana"], rez["rokas"], rez["teorija"], rez["diapazons"]
     rindas = [
         "% ĢENERĒTS AUTOMĀTISKI ar `python -m src.galvenais`. Nelabot ar roku.",
-        r"\newif\ifparaugdati",
-        r"\paraugdatitrue" if rez["paraugdati"] else r"\paraugdatifalse",
         rf"\newcommand{{\merijumuSkaits}}{{{rez['merijumu_skaits']}}}",
         rf"\newcommand{{\atrumuSkaits}}{{{rez['atrumu_skaits']}}}",
         rf"\newcommand{{\aizdomiguSkaits}}{{{rez['aizdomigas_rindas']}}}",

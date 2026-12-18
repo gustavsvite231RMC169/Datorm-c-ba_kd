@@ -17,6 +17,7 @@ Palaišana no repozitorija saknes:
 from __future__ import annotations
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -24,6 +25,8 @@ from src import dati, modelis
 from src.stils import GRAFIKU_MAPE, KRASAS
 
 V_MIN, V_MAX, V_SOLIS = 30, 130, 5
+# Mūsu BMW E46 foto (fons izgriezts, numurzīme aizmiglota). Ja faila nav, auto zīmē ar taisnstūriem.
+AUTO_ATTELS = Path(__file__).resolve().parent.parent / "assets" / "bmw_e46.png"
 ATLAUTAIS = 90          # km/h ārpus apdzīvotām vietām Latvijā
 LAIKA_PALIELINAJUMS = 60
 
@@ -96,6 +99,12 @@ def main(tikai_attels=False):
     fonts = pygame.font.SysFont("dejavusans,arial", 20)
     liels = pygame.font.SysFont("dejavusans,arial", 34, bold=True)
     pulkstenis = pygame.time.Clock()
+    auto_bilde = None
+    if AUTO_ATTELS.exists():
+        auto_bilde = pygame.image.load(str(AUTO_ATTELS)).convert_alpha()
+        platums = 210
+        auto_bilde = pygame.transform.smoothscale(
+            auto_bilde, (platums, round(auto_bilde.get_height() * platums / auto_bilde.get_width())))
 
     FONS, TEKSTS = (245, 244, 240), (40, 40, 40)
     CELS, LINIJA = (70, 74, 80), (235, 235, 235)
@@ -150,10 +159,14 @@ def main(tikai_attels=False):
         pygame.draw.rect(ekrans, CELS, (0, 70, W, 110))
         for x in range(-80, W + 80, 80):
             pygame.draw.rect(ekrans, LINIJA, (int(x - nobide), 122, 40, 6))
-        pygame.draw.rect(ekrans, AUTO, (180, 95, 140, 42), border_radius=10)
-        pygame.draw.rect(ekrans, AUTO, (215, 78, 75, 25), border_radius=8)
-        for rx in (210, 290):
-            pygame.draw.circle(ekrans, (30, 30, 30), (rx, 140), 14)
+        if auto_bilde is not None:
+            # riteņi uz ceļa joslas apakšdaļas, auto centrs x = 250 kā iepriekš
+            ekrans.blit(auto_bilde, auto_bilde.get_rect(midbottom=(250, 172)))
+        else:
+            pygame.draw.rect(ekrans, AUTO, (180, 95, 140, 42), border_radius=10)
+            pygame.draw.rect(ekrans, AUTO, (215, 78, 75, 25), border_radius=8)
+            for rx in (210, 290):
+                pygame.draw.circle(ekrans, (30, 30, 30), (rx, 140), 14)
 
         # rādītāji
         v = brauciens.atrums_kmh

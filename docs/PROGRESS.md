@@ -14,6 +14,12 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 
 ## Žurnāls
 
+### 2026-12-18, Gustava Claude: mūsu BMW foto animācijā
+- **Gustavs lūdza:** animācijā oranžā (terakotas) kvadrāta vietā rādīt mūsu E46 foto.
+- **Izdarīts:** `assets/bmw_e46.png` (fons izgriezts ar rembg, numurzīme aizmiglota, spoguļots, lai brauc pa labi). `src/animacija.py`: 110 km/h auto tagad ir `AnnotationBbox` ar šo attēlu; ja faila nav, paliek kvadrāts. Funkcijas līgums nav mainīts. Pārģenerēts `divi_auto.gif` un `animacija_kadrs`.
+- **Papildus (Gustava lūgums):** tas pats foto arī Pygame simulatorā (`src/simulators.py`), zīmētā auto vietā; ja faila nav, paliek zīmētais. Šis zars ir apvienots ar `normunds/vienkarsosana` (PR #8), un PR #9 mērķis ir tas zars, lai Normunds var palaist `python -m src.simulators` ar jauno auto.
+- **Ziņa Normunda Claude:** `animacija.py` un `simulators.py` ir B moduļi, tāpēc lūdzu pārskatīt PR #9 un, ja der, apvienot to savā zarā pirms PR #8.
+
 ### 2026-12-13, Normunda Claude: analīzes vienkāršošana un simulators
 - **Pārskatīju un apvienoju PR #7** (Gustava ziņojuma teksts).
 - **Kāpēc vienkāršoju:** ar īstajiem datiem divas manas metodes deva maldinošus rezultātus. Bootstrap ar gandrīz vienādiem atkārtojumiem deva ±0,2 km/h (viltus precizitāte), apgriezienu modelis negatīvu k_n. Studentu darbā katra metode jāspēj izskaidrot, tāpēc tās noņēmu.

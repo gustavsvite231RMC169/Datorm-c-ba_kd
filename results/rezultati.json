@@ -1,11 +1,10 @@
 {
-  "paraugdati": false,
   "merijumu_skaits": 36,
   "atrumu_skaits": 9,
   "atrums_min": 30.0,
   "atrums_max": 110.0,
-  "aizdomigas_rindas": 14,
-  "aizdomigas_atlikusas": 14,
+  "aizdomigas_rindas": 7,
+  "aizdomigas_atlikusas": 7,
   "izslegtas_rindas": 0,
   "parametri": {
     "gads": 2000.0,
@@ -29,28 +28,42 @@
     "Crr_efektivais": 0.014691609123954077,
     "P0_efektiva_W": 12195.364259298343,
     "R2": 0.9822293022584958,
-    "RMSE": 0.08697636059562272,
-    "R2_teor": -4.84700505919315,
-    "RMSE_teor": 1.5776683968239602
+    "RMSE": 0.08697636059562272
+  },
+  "teorija": {
+    "nobide_min": 16.6562580259636,
+    "nobide_max": 43.31256801525234,
+    "nobide_vid": 29.021605185332945
   },
   "v_opt": 57.263647171976515,
+  "v_analit": 57.26364708314626,
   "q_min": 6.296184601713603,
   "v_opt_teor": 50.48935542039391,
-  "bootstrap": {
-    "videjais": 57.312960294136545,
-    "std": 0.21616142447436693,
-    "p2_5": 56.84438517751249,
-    "p97_5": 57.71345726453636,
-    "n": 1000
+  "diapazons": {
+    "no": 48.3,
+    "lidz": 67.30000000000001,
+    "pielaide": 0.1
+  },
+  "sadalijums": {
+    "50": {
+      "Iekšējie zudumi a/v": 2.7439569583421273,
+      "Rites pretestība b": 2.702337853237303,
+      "Gaisa pretestība c·v²": 0.9133143863587126
+    },
+    "90": {
+      "Iekšējie zudumi a/v": 1.524420532412293,
+      "Rites pretestība b": 2.702337853237303,
+      "Gaisa pretestība c·v²": 2.9591386118022287
+    }
   },
   "izmaksas": {
     "marsruts": "Rīga–Liepāja",
     "attalums_km": 220,
-    "v_lenais": 70.0,
-    "v_atrais": 110.0,
-    "starpiba_eur": 6.960994502883096,
-    "starpiba_min": 68.57142857142857,
-    "eur_par_stundu": 6.090870190022709
+    "v_lenais": 80,
+    "v_atrais": 90,
+    "starpiba_eur": 1.562719414705768,
+    "starpiba_min": 18.33333333333332,
+    "eur_par_stundu": 5.114354448127971
   },
   "rokas": {
     "v_kmh": 90,
@@ -63,25 +76,5 @@
     "Q_kopa": 5.85534375,
     "Q_python": 5.85534375
   },
-  "vejs_mediana": 0.1805642633228866,
-  "apgr_modelis": {
-    "koef": {
-      "P0": 16990.994612414102,
-      "P0_std": 1685.9649637782015,
-      "k_n": -2.6511863223516947,
-      "k_n_std": 1.5208549679259986,
-      "eta": 0.20930042994171494,
-      "eta_std": 0.009414710550064511
-    },
-    "novertejums_apgr": {
-      "R2": 0.9390161197766599,
-      "RMSE": 0.16308202771632374,
-      "max_novirze": 0.3570456862760363
-    },
-    "novertejums_klasiskais": {
-      "R2": 0.9587684112809839,
-      "RMSE": 0.13409531673077352,
-      "max_novirze": 0.2858969974518244
-    }
-  }
+  "vejs_mediana": 0.1805642633228866
 }

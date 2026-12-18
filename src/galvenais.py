@@ -1,8 +1,8 @@
 """Galvenais skripts: viss ceļš no mērījumiem līdz ziņojuma skaitļiem.
 
   1. nolasa datus un pārbauda to ticamību (src/parbaude.py),
-  2. pielāgo modeli, atrod optimālo ātrumu un tā nenoteiktību,
-  3. aprēķina izmaksas, parametru ietekmi, rokas pārbaudi, vēju un apgriezienu modeli,
+  2. pielāgo modeli, atrod optimālo ātrumu un praktiski vienāda patēriņa diapazonu,
+  3. aprēķina patēriņa sadalījumu, izmaksas, parametru ietekmi, rokas pārbaudi un vēju,
   4. saglabā grafikus un animāciju,
   5. eksportē rezultātus uz results/rezultati.json un report/generets/ (LaTeX).
 
@@ -13,8 +13,8 @@ Mērījumu izslēgšana: ja mērījums ir kļūdains un to nevar izlabot, tabula
 kolonnā 'piezimes' ieraksti "IZSLĒGT: iemesls". Rinda paliek datos (godīgums),
 bet analīzē netiek izmantota, un ziņojumā tiek norādīts izslēgto skaits.
 """
+from __future__ import annotations
 import sys
-import warnings
 
 import numpy as np
 import pandas as pd
@@ -23,22 +23,18 @@ from src import analize, animacija, dati, eksports, grafiki, modelis, parbaude
 
 MARSRUTS = "Rīga–Liepāja"
 ATTALUMS_KM = 220
-SALIDZINAMIE_ATRUMI = [70, 80, 90, 100, 110]
+# Latvijā ārpus apdzīvotām vietām atļauts līdz 90 km/h, tāpēc salīdzinām likumīgos ātrumus
+SALIDZINAMIE_ATRUMI = [60, 70, 80, 90]
+IZMAKSU_PARIS = (80, 90)   # ātrumi, kurus salīdzinām ziņojuma secinājumos
 ROKAS_ATRUMS = 90          # ātrums, kuram rokas aprēķins ir ziņojumā
-BOOTSTRAP_N = 1000
+PIELAIDE = 0.1             # l/100 km, brauciena datora izšķirtspēja
+SADALIJUMA_ATRUMI = (50, 90)
 
 
 def main(ar_animaciju=True):
     p = dati.nolasit_auto_parametrus()
-    csv_tukss = pd.read_csv(dati.MERIJUMI).empty
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")  # brīdinājumu par paraugdatiem izdrukājam paši zemāk
-        visi = dati.nolasit_merijumus()
-    merijumi, izslegtie, paraugs_atzime = parbaude.atdalit_izslegtos(visi)
-    paraugdati = csv_tukss or paraugs_atzime
-    if paraugdati:
-        print("!" * 70 + "\n! UZMANĪBU: tiek izmantoti PARAUGDATI (tukšs data/merijumi.csv vai piezīmēs PARAUGS).\n"
-              "! Rezultātus nedrīkst izmantot ziņojumā.\n" + "!" * 70 + "\n")
+    visi = dati.nolasit_merijumus()
+    merijumi, izslegtie = parbaude.atdalit_izslegtos(visi)
 
     # 0. Datu pārbaude: visās rindās un pēc izslēgšanas
     aizdomigas_visas = int(parbaude.parbaudit(visi, p)["aizdomigs"].sum())
@@ -61,66 +57,65 @@ def main(ar_animaciju=True):
         print(f"{nos} = {val:.4g} ± {err:.2g}")
     interp = modelis.interpretet(popt, p)
     nov = modelis.novertet(apkopots["paterins_l100km"], modelis.empiriskais_modelis(apkopots["atrums_kmh"], *popt))
-    nov_t = modelis.novertet(apkopots["paterins_l100km"], modelis.teoretiskais_paterins(apkopots["atrums_kmh"], p))
+    nobide = analize.teorijas_nobide(apkopots, p)
     print("Fizikālā interpretācija (pie pieņemtās eta):", {k: round(float(v), 4) for k, v in interp.items()})
     print(f"Pielāgotais modelis: R² = {nov['R2']:.3f}, RMSE = {nov['RMSE']:.2f} l/100 km")
-    print(f"Teorētiskais modelis: R² = {nov_t['R2']:.3f}, RMSE = {nov_t['RMSE']:.2f} l/100 km\n")
+    print(f"Mērījumi pārsniedz teoriju ar pieņemtajiem parametriem par {nobide['nobide_proc'].min():.0f}"
+          f"…{nobide['nobide_proc'].max():.0f} % (vidēji {nobide['nobide_proc'].mean():.0f} %)\n")
 
-    # 2. Optimālais ātrums un tā nenoteiktība
+    # 2. Optimālais ātrums un praktiski vienāda patēriņa diapazons
     paterins_fn = lambda v: modelis.empiriskais_modelis(v, *popt)
     v_opt, q_min = modelis.optimalais_atrums(paterins_fn)
+    v_analit = (popt[0] / (2 * popt[2])) ** (1 / 3)   # dQ/dv = 0  =>  v = (a / 2c)^(1/3)
+    diap = modelis.praktiskais_diapazons(paterins_fn, PIELAIDE)
     v_opt_teor, _ = modelis.optimalais_atrums(lambda v: modelis.teoretiskais_paterins(v, p))
-    bs = analize.bootstrap_optimalais_atrums(merijumi, n_atkartojumi=BOOTSTRAP_N)
-    print(f"Optimālais ātrums: {v_opt:.1f} km/h, patēriņš {q_min:.2f} l/100 km")
-    print(f"  bootstrap: {bs['videjais']:.1f} ± {bs['std']:.1f} km/h, 95 % intervāls "
-          f"{bs['p2_5']:.0f}…{bs['p97_5']:.0f} km/h ({bs['n']} atkārtojumi)")
+    print(f"Optimālais ātrums: {v_opt:.1f} km/h (analītiski {v_analit:.1f}), patēriņš {q_min:.2f} l/100 km")
+    print(f"  patēriņš ≤ minimums + {PIELAIDE} l/100 km: {diap[0]:.0f}…{diap[1]:.0f} km/h")
     print(f"  teorētiskais modelis: {v_opt_teor:.1f} km/h\n")
 
-    # 3. Izmaksu kalkulators
+    # 3. Kur aiziet degviela
+    sad = {v: {k: float(x[0]) for k, x in analize.paterina_sadalijums([v], popt).items()} for v in SADALIJUMA_ATRUMI}
+    for v, d in sad.items():
+        kop = sum(d.values())
+        print(f"{v} km/h: " + ", ".join(f"{k} {100 * x / kop:.0f} %" for k, x in d.items()))
+    print()
+
+    # 4. Izmaksu kalkulators (likumīgi ātrumi)
     atrumi = np.array(SALIDZINAMIE_ATRUMI, dtype=float)
     litri, eur, laiks = modelis.brauciena_izmaksas(atrumi, ATTALUMS_KM, paterins_fn, p["degvielas_cena"])
     izm = pd.DataFrame({"atrums_kmh": atrumi, "litri": litri, "eur": eur, "laiks_min": laiks * 60})
     print(f"Maršruts {MARSRUTS} ({ATTALUMS_KM} km):")
     print(izm.round(2).to_string(index=False))
-    d_eur, d_min = eur[-1] - eur[0], (laiks[0] - laiks[-1]) * 60
-    print(f"  {atrumi[-1]:.0f} pret {atrumi[0]:.0f} km/h: +{d_eur:.2f} EUR, −{d_min:.0f} min "
-          f"→ {d_eur / (d_min / 60):.2f} EUR par ietaupīto stundu\n")
+    v_l, v_a = IZMAKSU_PARIS
+    (_, e_l, t_l), (_, e_a, t_a) = (modelis.brauciena_izmaksas(np.array([x], float), ATTALUMS_KM, paterins_fn,
+                                                               p["degvielas_cena"]) for x in (v_l, v_a))
+    d_eur, d_min = float(e_a[0] - e_l[0]), float((t_l[0] - t_a[0]) * 60)
+    print(f"  {v_a} pret {v_l} km/h: +{d_eur:.2f} EUR, −{d_min:.0f} min → {d_eur / (d_min / 60):.2f} EUR par stundu\n")
 
-    # 4. Parametru ietekme (teorētiskais modelis)
-    ietekme = analize.parametru_ietekmes_tabula(p, atrums_kmh=ROKAS_ATRUMS)
-    print("Parametru ietekme:\n", ietekme.round(2).to_string(index=False), "\n")
+    # 5. Parametru ietekme: modelis, kas kalibrēts pēc mērījumiem
+    p_kal = modelis.kalibreti_parametri(popt, p)
+    ietekme = analize.parametru_ietekmes_tabula(p_kal, atrums_kmh=ROKAS_ATRUMS)
+    print("Parametru ietekme (kalibrētais modelis):\n", ietekme.round(2).to_string(index=False), "\n")
 
-    # 5. Rokas aprēķins (rezultātu pārbaude)
+    # 6. Rokas aprēķins (rezultātu pārbaude, teorētiskais modelis)
     rokas = analize.rokas_aprekins(ROKAS_ATRUMS, p)
     print(f"Rokas aprēķins pie {ROKAS_ATRUMS} km/h:", {k: round(v, 3) for k, v in rokas.items()}, "\n")
 
-    # 6. Virzieni un efektīvais vējš
+    # 7. Virzieni un efektīvais vējš
     vejs = analize.efektivais_vejs(merijumi, p)
     vejs_med = float(np.nanmedian(vejs["vejs_ms"]))
     print(f"Efektīvais vējš (ar slīpumu) virzienā A: mediāna {vejs_med:.1f} m/s\n")
 
-    # 7. Apgriezienu modelis
-    ap = analize.apgriezienu_modelis(merijumi, p, popt)
-    if ap:
-        k = ap["koef"]
-        print(f"Apgriezienu modelis: P0 = {k['P0']:.0f} ± {k['P0_std']:.0f} W, "
-              f"k_n = {k['k_n']:.2f} ± {k['k_n_std']:.2f} W/(apgr./min), eta = {k['eta']:.3f} ± {k['eta_std']:.3f}")
-        print(f"  RMSE: ar apgriezieniem {ap['novertejums_apgr']['RMSE']:.2f}, "
-              f"klasiskais {ap['novertejums_klasiskais']['RMSE']:.2f} l/100 km\n")
-
-    # 8. Grafiki
-    v = np.linspace(30, 130, 300)
+    # 8. Grafiki (līknes tikai izmērītajā ātrumu diapazonā, bez ekstrapolācijas)
+    v = np.linspace(apkopots["atrums_kmh"].min(), apkopots["atrums_kmh"].max(), 300)
     celi = [
-        grafiki.paterins_pret_atrumu(apkopots, popt, p, v_opt, (bs["p2_5"], bs["p97_5"])),
+        grafiki.paterins_pret_atrumu(apkopots, popt, p, v_opt, diap),
         grafiki.atlikumi(apkopots, popt, p),
-        grafiki.pretestibas_sadalijums(p),
+        grafiki.paterina_sadalijums(v, analize.paterina_sadalijums(v, popt)),
         grafiki.izmaksas_pret_laiku(atrumi, eur, laiks, MARSRUTS),
-        grafiki.parametru_ietekme(v, analize.parametru_ietekme(p, v)),
-        grafiki.optimala_atruma_sadalijums(bs["paraugi"], v_opt),
+        grafiki.parametru_ietekme(v, analize.parametru_ietekme(p_kal, v)),
         grafiki.virzieni(merijumi),
     ]
-    if ap:
-        celi.append(grafiki.modelu_salidzinajums(ap))
     if ar_animaciju:
         celi.append(animacija.izveidot_animaciju(paterins_fn, p["degvielas_cena"]))
     for c in celi:
@@ -128,7 +123,6 @@ def main(ar_animaciju=True):
 
     # 9. Eksports
     rez = {
-        "paraugdati": paraugdati,
         "merijumu_skaits": int(merijumi["paterins_l100km"].notna().sum()),
         "atrumu_skaits": int(apkopots["atrums_kmh"].nunique()),
         "atrums_min": float(apkopots["atrums_kmh"].min()),
@@ -139,16 +133,18 @@ def main(ar_animaciju=True):
         "parametri": {k: v for k, v in p.items() if isinstance(v, float)},
         "pielagosana": {"a": popt[0], "b": popt[1], "c": popt[2],
                         "a_err": perr[0], "b_err": perr[1], "c_err": perr[2],
-                        **interp, "R2": nov["R2"], "RMSE": nov["RMSE"],
-                        "R2_teor": nov_t["R2"], "RMSE_teor": nov_t["RMSE"]},
-        "v_opt": v_opt, "q_min": q_min, "v_opt_teor": v_opt_teor,
-        "bootstrap": bs,
+                        **interp, "R2": nov["R2"], "RMSE": nov["RMSE"]},
+        "teorija": {"nobide_min": float(nobide["nobide_proc"].min()),
+                    "nobide_max": float(nobide["nobide_proc"].max()),
+                    "nobide_vid": float(nobide["nobide_proc"].mean())},
+        "v_opt": v_opt, "v_analit": v_analit, "q_min": q_min, "v_opt_teor": v_opt_teor,
+        "diapazons": {"no": diap[0], "lidz": diap[1], "pielaide": PIELAIDE},
+        "sadalijums": sad,
         "izmaksas": {"marsruts": MARSRUTS, "attalums_km": ATTALUMS_KM,
-                     "v_lenais": atrumi[0], "v_atrais": atrumi[-1],
+                     "v_lenais": v_l, "v_atrais": v_a,
                      "starpiba_eur": d_eur, "starpiba_min": d_min, "eur_par_stundu": d_eur / (d_min / 60)},
         "rokas": {"v_kmh": ROKAS_ATRUMS, **rokas},
         "vejs_mediana": vejs_med,
-        "apgr_modelis": ap,
     }
     print("Saglabāts:", eksports.json_rezultati(rez))
     print("Saglabāts:", eksports.latex_makro(rez))

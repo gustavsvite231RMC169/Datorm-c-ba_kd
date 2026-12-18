@@ -10,6 +10,7 @@ Lieto katrā notebook vai skriptā, kas zīmē grafikus:
 
 Tā visi grafiki izskatās vienādi, neatkarīgi no tā, kurš tos zīmēja.
 """
+from __future__ import annotations
 
 from pathlib import Path
 

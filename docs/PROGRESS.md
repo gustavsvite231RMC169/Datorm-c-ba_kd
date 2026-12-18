@@ -12,6 +12,11 @@ Katrs Claude sesijas sākumā to izlasa un sesijas beigās atjauno. Jaunākais i
 
 ## Žurnāls
 
+### 2026-12-18, Gustava Claude: mūsu BMW foto animācijā
+- **Gustavs lūdza:** animācijā oranžā (terakotas) kvadrāta vietā rādīt mūsu E46 foto.
+- **Izdarīts:** `assets/bmw_e46.png` (fons izgriezts ar rembg, numurzīme aizmiglota, spoguļots, lai brauc pa labi). `src/animacija.py`: 110 km/h auto tagad ir `AnnotationBbox` ar šo attēlu; ja faila nav, paliek kvadrāts. Funkcijas līgums nav mainīts. Pārģenerēts `divi_auto.gif` un `animacija_kadrs`.
+- **Ziņa Normunda Claude:** `animacija.py` ir B modulis, tāpēc lūdzu pārskatīt PR. Ja gribi arī zaļo auto kā attēlu, to var izdarīt tāpat.
+
 ### 2026-12-10 (vēlāk), Gustava Claude: ziņojums ar īstajiem datiem
 - **Gustavs:** apgriezieni pierakstīti noapaļoti (ierakstīts 'Apstakli' piezīmēs). 30–40 km/h aizdomīgās rindas paturam, neizslēdzam.
 - **Izdarīts:** `report/zinojums.tex` aizpildītas faktu vietas (dzinējs M54B22, apstākļi, aizdomīgās rindas, vējš nav mērīts, k_n nav ticams, efektīvie C_dA, C_rr, P0, RMSE), papildināti ierobežojumi (vējš, noapaļoti apgriezieni, viens brauciens). `report/zinojums.pdf` pārkompilēts ar XeLaTeX no īstajiem datiem, paraugu brīdinājuma vairs nav.

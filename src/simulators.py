@@ -102,7 +102,7 @@ def main(tikai_attels=False):
     BRIDINAJUMS = (180, 40, 40)
 
     # Q(v) grafika laukums
-    gx, gy, gw, gh = 520, 220, 400, 270
+    gx, gy, gw, gh = 520, 215, 400, 255
     v_ass = np.linspace(V_MIN, V_MAX, 200)
     q_ass = fn(v_ass)
     q_lo, q_hi = float(q_ass.min()) - 0.3, float(q_ass.max()) + 0.3
@@ -169,7 +169,7 @@ def main(tikai_attels=False):
         if v > ATLAUTAIS:
             ekrans.blit(fonts.render("Virs 90 km/h: ārpus apdzīvotām vietām nav atļauts", True, BRIDINAJUMS), (30, 430))
         ekrans.blit(fonts.render("↑/↓ ātrums   SPACE pauze   R no jauna   S attēls   ESC iziet", True, (110, 110, 110)),
-                    (30, 495))
+                    (30, 512))
 
         # Q(v) grafiks
         x0, _ = uz_ekranu(diap[0], q_lo)
@@ -178,6 +178,7 @@ def main(tikai_attels=False):
         pygame.draw.rect(ekrans, (150, 150, 150), (gx, gy, gw, gh), 1)
         xa, _ = uz_ekranu(ATLAUTAIS, q_lo)
         pygame.draw.line(ekrans, BRIDINAJUMS, (xa, gy), (xa, gy + gh), 1)
+        ekrans.blit(fonts.render("robeža 90", True, BRIDINAJUMS), (xa + 4, gy + 4))
         pygame.draw.lines(ekrans, MODELIS, False, [uz_ekranu(a, b) for a, b in zip(v_ass, q_ass)], 3)
         pygame.draw.circle(ekrans, DATI, uz_ekranu(v, brauciens.paterins()), 8)
         ekrans.blit(fonts.render("Patēriņš Q(v), l/100 km", True, TEKSTS), (gx, gy - 28))

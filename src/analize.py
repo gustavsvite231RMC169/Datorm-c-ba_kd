@@ -3,6 +3,7 @@ teorijas nobīde, rokas aprēķins un vēja novērtējums.
 
 Funkcijas izmanto tikai src/dati.py un src/modelis.py līguma funkcijas.
 """
+from __future__ import annotations
 import numpy as np
 import pandas as pd
 

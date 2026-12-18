@@ -1,5 +1,6 @@
 """Pārbaudes B lomas paplašinājumiem: vējš, novērtējums, kalibrētais modelis,
 praktiskais diapazons, sadalījums, parametru ietekme, rokas aprēķins un datu pārbaude."""
+from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest

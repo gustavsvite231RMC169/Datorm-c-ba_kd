@@ -3,6 +3,7 @@ saglabāts mapē results/plots/ kā PNG (README, notebook) un PDF (LaTeX ziņoju
 
 Stils un krāsas nāk no src/stils.py, lai visi grafiki izskatās vienoti.
 """
+from __future__ import annotations
 import matplotlib
 
 matplotlib.use("Agg")

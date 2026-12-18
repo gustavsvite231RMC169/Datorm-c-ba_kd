@@ -15,6 +15,7 @@ Pilnības pārbaude: vai katram ātrumam ir abi virzieni un vismaz 2 mērījumi.
 
 Palaišana no repozitorija saknes:  python -m src.parbaude
 """
+from __future__ import annotations
 import sys
 
 import numpy as np

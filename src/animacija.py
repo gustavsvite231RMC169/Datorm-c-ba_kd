@@ -3,6 +3,7 @@ redzams iztērētās degvielas un naudas skaitītājs. Saglabā results/animatio
 
 Palaišana:  python -m src.animacija
 """
+from __future__ import annotations
 from pathlib import Path
 
 import matplotlib

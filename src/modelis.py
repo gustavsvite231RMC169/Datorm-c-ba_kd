@@ -8,6 +8,7 @@ Patēriņš uz attālumu:
     E  = degvielas enerģijas blīvums, J/l
 Tas ir formā Q(v) = a/v + b + c*v^2.
 """
+from __future__ import annotations
 import numpy as np
 from scipy.optimize import curve_fit, minimize_scalar
 

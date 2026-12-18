@@ -5,6 +5,7 @@ jauniem mērījumiem pietiek palaist `python -m src.galvenais` un ziņojums ir a
 Grafiku PDF faili tiek nokopēti uz report/atteli/, lai report/ mapi var
 augšupielādēt Overleaf kā vienu veselu.
 """
+from __future__ import annotations
 import json
 import shutil
 from pathlib import Path

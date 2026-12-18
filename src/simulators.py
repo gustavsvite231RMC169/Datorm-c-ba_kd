@@ -14,6 +14,7 @@ Palaišana no repozitorija saknes:
   python -m src.simulators
   python -m src.simulators --ekranuznemums   # bez loga, tikai saglabā attēlu ziņojumam
 """
+from __future__ import annotations
 import sys
 from dataclasses import dataclass
 

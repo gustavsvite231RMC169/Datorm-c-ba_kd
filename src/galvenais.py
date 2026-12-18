@@ -13,6 +13,7 @@ Mērījumu izslēgšana: ja mērījums ir kļūdains un to nevar izlabot, tabula
 kolonnā 'piezimes' ieraksti "IZSLĒGT: iemesls". Rinda paliek datos (godīgums),
 bet analīzē netiek izmantota, un ziņojumā tiek norādīts izslēgto skaits.
 """
+from __future__ import annotations
 import sys
 import warnings
 

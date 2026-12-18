@@ -1,4 +1,5 @@
 """Pārbaudes: modelis sakrīt ar rokas aprēķinu un pielāgošana atgūst zināmus parametrus."""
+from __future__ import annotations
 import numpy as np
 import pytest
 

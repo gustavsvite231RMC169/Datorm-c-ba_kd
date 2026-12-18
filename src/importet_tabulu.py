@@ -4,6 +4,7 @@ ko izmanto analīze: data/merijumi.csv, data/apstakli.csv, data/auto_parametri.c
 Rindas, kurās nav ierakstīts patēriņš, tiek izlaistas.
 Palaišana no repozitorija saknes:  python -m src.importet_tabulu
 """
+from __future__ import annotations
 import pandas as pd
 
 from src.dati import DATI

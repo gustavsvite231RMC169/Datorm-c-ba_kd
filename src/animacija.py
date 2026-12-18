@@ -3,6 +3,7 @@ redzams iztērētās degvielas un naudas skaitītājs. Saglabā results/animatio
 
 Palaišana:  python -m src.animacija
 """
+from __future__ import annotations
 from pathlib import Path
 
 import matplotlib
@@ -10,6 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, PillowWriter
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 import numpy as np
 
 from src import dati, modelis
@@ -17,7 +19,11 @@ from src.stils import KRASAS, iestatit_stilu, saglabat_grafiku
 
 iestatit_stilu()
 
-ANIMACIJAS = Path(__file__).resolve().parent.parent / "results" / "animations"
+SAKNE = Path(__file__).resolve().parent.parent
+ANIMACIJAS = SAKNE / "results" / "animations"
+# Mūsu BMW E46 foto ar izgrieztu fonu (numurzīme aizmiglota, spoguļots, lai
+# brauc pa labi). Ja faila nav, auto zīmē kā kvadrātu.
+AUTO_ATTELS = SAKNE / "assets" / "bmw_e46.png"
 
 
 def izveidot_animaciju(paterins_fn, cena, atrumi=(90, 110), attalums_km=220,
@@ -34,7 +40,14 @@ def izveidot_animaciju(paterins_fn, cena, atrumi=(90, 110), attalums_km=220,
     ax.set_title(f"{marsruts} ({attalums_km} km)")
     ax.grid(False)
     auto1, = ax.plot([], [], "s", ms=12, color=KRASAS["papildu1"])
-    auto2, = ax.plot([], [], "s", ms=12, color=KRASAS["modelis"])
+    if AUTO_ATTELS.exists():
+        # Ātrākais auto ir mūsu BMW foto; xybox novieto attēla centru (s, y)
+        bilde = OffsetImage(plt.imread(AUTO_ATTELS), zoom=0.13)
+        auto2 = AnnotationBbox(bilde, (0, 1), frameon=False, pad=0,
+                               box_alignment=(0.5, 0.5))
+        ax.add_artist(auto2)
+    else:
+        auto2, = ax.plot([], [], "s", ms=12, color=KRASAS["modelis"])
     teksts1 = ax.text(0, -0.5, "")
     teksts2 = ax.text(0, 1.5, "")
 
@@ -43,7 +56,10 @@ def izveidot_animaciju(paterins_fn, cena, atrumi=(90, 110), attalums_km=220,
         for v, y, auto, teksts in ((v1, 0, auto1, teksts1), (v2, 1, auto2, teksts2)):
             s = min(v * t, attalums_km)
             litri = paterins_fn(v) * s / 100
-            auto.set_data([s], [y])
+            if isinstance(auto, AnnotationBbox):
+                auto.xybox = auto.xy = (s, y)
+            else:
+                auto.set_data([s], [y])
             teksts.set_text(f"{litri:.2f} l   {litri * cena:.2f} EUR")
             rezultati += [auto, teksts]
         return rezultati

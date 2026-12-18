@@ -3,6 +3,7 @@
 Visi mērījumi tiek lasīti no CSV failiem mapē data/ (vadlīnijas aizliedz
 datus ievadīt tikai kodā).
 """
+from __future__ import annotations
 from pathlib import Path
 import warnings
 

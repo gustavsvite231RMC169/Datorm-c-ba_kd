@@ -39,8 +39,9 @@ Teorija īsumā:
 ├── src/
 │   ├── dati.py                 CSV nolasīšana, vidējās vērtības un nenoteiktības
 │   ├── parbaude.py             aizdomīgu mērījumu atrašana, IZSLĒGT atzīmes
-│   ├── modelis.py              fizikālais modelis, curve_fit, optimālais ātrums, izmaksas, vējš, apgriezienu modelis
-│   ├── analize.py              bootstrap, parametru ietekme, rokas aprēķins, efektīvais vējš
+│   ├── modelis.py              fizikālais modelis, curve_fit, optimālais ātrums, izmaksas, vējš, kalibrētais modelis
+│   ├── analize.py              patēriņa sadalījums, parametru ietekme, teorijas nobīde, rokas aprēķins, vējš
+│   ├── simulators.py           interaktīvs Pygame simulators (python -m src.simulators)
 │   ├── grafiki.py              grafiki → results/plots/ (PNG un PDF)
 │   ├── animacija.py            divu auto animācija → results/animations/
 │   ├── stils.py                kopīgais grafiku stils un krāsas
@@ -101,6 +102,7 @@ No repozitorija saknes:
 python -m src.importet_tabulu  # Excel tabula → data/*.csv
 python -m src.parbaude         # aizdomīgu mērījumu pārbaude
 python -m src.galvenais        # visa analīze, grafiki, animācija, skaitļi ziņojumam
+python -m src.simulators       # interaktīvs simulators (bultiņas maina ātrumu)
 jupyter notebook code/analize.ipynb
 python -m pytest               # pārbaudes
 ```

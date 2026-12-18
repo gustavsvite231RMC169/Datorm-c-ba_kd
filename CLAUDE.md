@@ -18,7 +18,7 @@ Izlasi to katras sesijas sākumā. Ja noteikums jāmaina, to dara ar PR, un abi 
 | Gustavs Vīte (231RMC169) [uzvārda rakstība jāpārbauda] | gustavsvite231RMC169 | **A** (Gustavs vēl apstiprina) |
 
 - **A:** mērījumu plāns, dati, datu apstrāde un nenoteiktības (`src/dati.py`, `src/importet_tabulu.py`, `data/`).
-- **B:** fizikālais modelis, pielāgošana, izmaksu kalkulators, grafiki, animācija (`src/modelis.py`, `src/analize.py`, `src/grafiki.py`, `src/animacija.py`, `src/stils.py`, `src/eksports.py`).
+- **B:** fizikālais modelis, pielāgošana, izmaksu kalkulators, grafiki, animācija (`src/modelis.py`, `src/analize.py`, `src/grafiki.py`, `src/animacija.py`, `src/simulators.py`, `src/stils.py`, `src/eksports.py`).
 - **Kopā:** mērījumu brauciens, `src/galvenais.py`, `src/parbaude.py`, `code/analize.ipynb`, ziņojums (`report/`), README.
 
 Strādā tikai pie sava cilvēka moduļiem. Ja jāmaina otra modulis, atver issue vai uzraksti `docs/PROGRESS.md` sadaļā "Atvērtie jautājumi".
@@ -73,10 +73,11 @@ Mēs nevaram runāt tiešsaistē un neredzam viens otra sarunas. Viss, ko otrs C
 | `brauciena_izmaksas(v, attalums_km, paterins_fn, cena)` | `src/modelis.py` | | `(litri, EUR, stundas)` |
 | `paterins_ar_veju(v_kmh, p, vejs_ms)` | `src/modelis.py` | ātrums, parametri, vējš m/s (+ pretvējš) | patēriņš l/100 km |
 | `novertet(q_merits, q_modelis)` | `src/modelis.py` | masīvi | `{R2, RMSE, max_novirze}` |
-| `pielagot_apgriezienu_modeli(v, n, q, p)` | `src/modelis.py` | ātrumi, apgriezieni, patēriņi | `{P0, k_n, eta, *_std}` |
+| `kalibreti_parametri(popt, p)` | `src/modelis.py` | pielāgotie a, b, c, parametri | parametri ar efektīvajiem C_d, C_rr, P0 |
+| `praktiskais_diapazons(fn, pielaide)` | `src/modelis.py` | Q(v), l/100 km | `(v_no, v_lidz)` km/h |
 | `atdalit_izslegtos(df)` | `src/parbaude.py` | mērījumu tabula | `(izmantojamie, izslēgtie, paraugdati?)` |
 | `parbaudit(df, p)` | `src/parbaude.py` | mērījumi, parametri | tabula ar `problemas`, `aizdomigs` |
-| `bootstrap_optimalais_atrums(df, n)` | `src/analize.py` | mērījumi | `{videjais, std, p2_5, p97_5, paraugi}` |
+| `paterina_sadalijums(v, popt)` | `src/analize.py` | ātrumi, a, b, c | `{iekšējie, rites, gaiss}` l/100 km |
 
 Mērījumu, ko nevar izlabot, nedzēš: piezīmēs raksta `IZSLĒGT: iemesls`. Tad `galvenais.py` to neizmanto, bet ziņojuma pielikumā tas ir ar zvaigznīti.
 

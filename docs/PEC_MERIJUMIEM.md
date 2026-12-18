@@ -33,16 +33,18 @@ Pēc labojumiem atkārto 1.2 un 2. soli, līdz pārbaude saka "Aizdomīgu rindu 
 
 ```bash
 python -m src.galvenais
+python -m src.simulators --ekranuznemums   # simulatora attēls ziņojumam (vajag pygame)
+python -m src.galvenais                    # vēlreiz, lai attēls nonāk report/atteli/
 ```
 
-Tas izdara visu: pielāgo modeli, aprēķina optimālo ātrumu un tā nenoteiktību (bootstrap),
-izmaksas, parametru ietekmi, rokas pārbaudi, vēju, apgriezienu modeli, saglabā 8 grafikus
+Tas izdara visu: pielāgo modeli, aprēķina optimālo ātrumu un praktiski vienāda patēriņa diapazonu,
+patēriņa sadalījumu, izmaksas, parametru ietekmi, rokas pārbaudi, vēju, saglabā 6 grafikus
 un animāciju, un uzraksta visus skaitļus ziņojumam (`report/generets/`).
 
 **Pārbaudi izdrukā:**
 - nav brīdinājuma par PARAUGDATIEM;
 - R² pielāgotajam modelim ir tuvu 1, RMSE ir mazāks par ~0,2 l/100 km;
-- optimālais ātrums ir saprātīgā robežā (40-80 km/h) un tā bootstrap intervāls nav 30…130 (tas nozīmētu sliktus datus);
+- optimālais ātrums ir saprātīgā robežā (40-80 km/h), un analītiskā un skaitliskā vērtība sakrīt;
 - rokas aprēķins sakrīt ar Python vērtību.
 
 Notebook `code/analize.ipynb` parāda tos pašus soļus pa vienam ar paskaidrojumiem.
@@ -56,7 +58,6 @@ Notebook `code/analize.ipynb` parāda tos pašus soļus pa vienam ar paskaidroju
    - ko darījāt ar aizdomīgajām rindām (4.5.);
    - salīdzinājums ar laika ziņu vēju (5.1.);
    - vai efektīvie $C_dA$, $C_{rr}$, $P_0$ ir ticami (5.2.);
-   - vai apgriezienu modelis kaut ko pierāda (5.5.);
    - **Diskusija** (7.): tas ir vienīgais lielākais teksts, kas jāuzraksta pašiem;
    - pasniedzēja vārds titullapā.
 3. Pārliecinies, ka titullapā **nav** sarkanā brīdinājuma par paraugdatiem.

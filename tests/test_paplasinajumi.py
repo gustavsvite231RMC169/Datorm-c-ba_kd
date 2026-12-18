@@ -1,5 +1,6 @@
-"""Pārbaudes B lomas paplašinājumiem: vējš, novērtējums, apgriezienu modelis,
-bootstrap, parametru ietekme, rokas aprēķins un datu pārbaude."""
+"""Pārbaudes B lomas paplašinājumiem: vējš, novērtējums, kalibrētais modelis,
+praktiskais diapazons, sadalījums, parametru ietekme, rokas aprēķins un datu pārbaude."""
+from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
@@ -27,16 +28,32 @@ def test_novertet_ideāls_modelis():
     assert rez["RMSE"] == pytest.approx(0.0)
 
 
-def test_apgriezienu_modelis_atgūst_parametrus():
-    # Sintētiski dati no zināmiem parametriem: P0 = 3000 W, k_n = 2 W/(apgr./min), eta = 0.3
-    v = np.repeat([30, 50, 70, 90, 110], 2).astype(float)
-    n = v * np.tile([45.0, 34.0], 5)  # divi "pārnesumi" katram ātrumam
-    zinamie = {"P0": 3000.0, "k_n": 2.0, "eta": 0.30}
-    q = modelis.paterins_apgriezienu_modelis(v, n, zinamie, P)
-    rez = modelis.pielagot_apgriezienu_modeli(v, n, q, P)
-    assert rez["P0"] == pytest.approx(3000, rel=1e-6)
-    assert rez["k_n"] == pytest.approx(2.0, rel=1e-6)
-    assert rez["eta"] == pytest.approx(0.30, rel=1e-6)
+def test_kalibrētie_parametri_atkārto_pielāgoto_līkni():
+    v = np.array([30.0, 50.0, 70.0, 90.0, 110.0])
+    popt = (137.0, 2.7, 3.65e-4)
+    p_kal = modelis.kalibreti_parametri(popt, P)
+    assert modelis.teoretiskais_paterins(v, p_kal) == pytest.approx(modelis.empiriskais_modelis(v, *popt))
+
+
+def test_praktiskais_diapazons_satur_optimumu():
+    fn = lambda v: modelis.empiriskais_modelis(v, 137.0, 2.7, 3.65e-4)
+    v_opt, _ = modelis.optimalais_atrums(fn)
+    no, lidz = modelis.praktiskais_diapazons(fn, 0.1)
+    assert no < v_opt < lidz
+    assert fn(no) == pytest.approx(fn(v_opt) + 0.1, abs=0.01)
+
+
+def test_sadalījuma_summa_ir_līkne():
+    popt = (137.0, 2.7, 3.65e-4)
+    v = np.array([50.0, 90.0])
+    sad = analize.paterina_sadalijums(v, popt)
+    assert sum(sad.values()) == pytest.approx(modelis.empiriskais_modelis(v, *popt))
+
+
+def test_teorijas_nobīde_nulle_ja_dati_ir_teorija():
+    v = np.array([30.0, 60.0, 90.0])
+    apk = pd.DataFrame({"atrums_kmh": v, "paterins_l100km": modelis.teoretiskais_paterins(v, P)})
+    assert analize.teorijas_nobide(apk, P)["nobide_proc"].to_numpy() == pytest.approx(0.0, abs=1e-9)
 
 
 def test_rokas_aprekins_sakrīt_ar_python():
@@ -64,16 +81,6 @@ def _sintetiski_merijumi(troksnis=0.05, seed=0):
     return pd.DataFrame(rindas)
 
 
-def test_bootstrap_centrs_tuvu_patiesajam_optimumam():
-    # Ar 4 mērījumiem katrā ātrumā bootstrap intervāls ir šaurāks par patieso
-    # nenoteiktību (zināms metodes ierobežojums), tāpēc pārbaudām centru un izkliedi.
-    df = _sintetiski_merijumi()
-    v_true, _ = modelis.optimalais_atrums(lambda v: modelis.teoretiskais_paterins(v, P))
-    rez = analize.bootstrap_optimalais_atrums(df, n_atkartojumi=200)
-    assert abs(rez["videjais"] - v_true) < 2.0
-    assert 0 < rez["std"] < 5.0
-
-
 def test_efektivais_vejs_atgūst_zināmo_vēju():
     rindas = []
     for v in (60, 90, 110):
@@ -91,8 +98,8 @@ def test_parbaude_atrod_ieliktās_kļūdas():
     rez = parbaude.parbaudit(df, P)
     aizdomigas = set(rez.index[rez["aizdomigs"]])
     assert {5, 10} <= aizdomigas
-    # rinda 5 tiek atzīmēta arī tās atkārtojuma pārim (rinda 4), citas rindas tīras
-    assert aizdomigas <= {4, 5, 10}
+    # mediāna nemainās no vienas kļūdas, tāpēc citas rindas paliek tīras
+    assert aizdomigas == {5, 10}
 
 
 def test_izslegtas_rindas_un_paraugu_atpazisana():
@@ -103,3 +110,14 @@ def test_izslegtas_rindas_un_paraugu_atpazisana():
     assert len(izmantot) == 2 and len(izslegtie) == 1 and not paraugs
     _, _, paraugs = parbaude.atdalit_izslegtos(df.assign(piezimes="PARAUGS"))
     assert paraugs
+
+
+def test_simulatora_brauciens_skaita_degvielu_pareizi():
+    from src.simulators import Brauciens
+    b = Brauciens(lambda v: 6.0, cena_eur_l=1.5, atrums_kmh=60)
+    b.solis(1.0)                       # 1 stunda pie 60 km/h un 6 l/100 km
+    assert b.attalums_km == pytest.approx(60)
+    assert b.degviela_l == pytest.approx(3.6)
+    assert b.izmaksas_eur == pytest.approx(5.4)
+    b.mainit_atrumu(+500)
+    assert b.atrums_kmh == 130          # ierobežots līdz V_MAX

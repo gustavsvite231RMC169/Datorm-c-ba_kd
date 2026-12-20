@@ -40,7 +40,7 @@ def _laiks(h):
 
 
 def izveidot_animaciju(paterins_fn, cena, atrumi=(80, 90), attalums_km=220,
-                       marsruts=("Rīga", "Liepāja"), kadri=150, beigu_kadri=40):
+                       marsruts=("Rīga", "Liepāja"), kadri=100, beigu_kadri=30):
     """Uzzīmē animāciju (GIF) un tās pēdējo kadru (PNG un PDF ziņojumam)."""
     sakums, beigas = marsruts
     joslas = {v: y for v, y in zip(atrumi, (1.0, 0.0))}   # lēnākais augšā
@@ -106,7 +106,7 @@ def izveidot_animaciju(paterins_fn, cena, atrumi=(80, 90), attalums_km=220,
     anim = FuncAnimation(fig, kadrs, frames=laiki, blit=False)
     ANIMACIJAS.mkdir(parents=True, exist_ok=True)
     cels = ANIMACIJAS / "divi_auto.gif"
-    anim.save(cels, writer=PillowWriter(fps=25))
+    anim.save(cels, writer=PillowWriter(fps=20), dpi=80)   # mazāka izšķirtspēja, lai GIF nav pārāk liels
     # Pēdējais kadrs (abi auto galā) ziņojumam, jo PDF nevar rādīt GIF
     kadrs(t_beigas)
     saglabat_grafiku(fig, "animacija_kadrs")

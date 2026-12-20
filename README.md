@@ -17,11 +17,11 @@ Teorija īsumā:
 | Vārds, uzvārds | Apliecības nr. | GitHub |
 |---|---|---|
 | Normunds Lucijanovs | 231RMC166 | LucijanovsNormunds231RMC166 |
-| Gustavs Vīte | 231RMC169 | gustavsvite231RMC169 |
+| Gustavs Vite | 231RMC169 | gustavsvite231RMC169 |
 
 ## Katra dalībnieka ieguldījums
 
-- **Gustavs Vīte:** mērījumu plāns un tabula, mērījumu dati un to importēšana (`dati.py`, `importet_tabulu.py`), datu apstrāde un nenoteiktības, auto parametri.
+- **Gustavs Vite:** mērījumu plāns un tabula, mērījumu dati un to importēšana (`dati.py`, `importet_tabulu.py`), datu apstrāde un nenoteiktības, auto parametri.
 - **Normunds Lucijanovs:** fizikālais modelis un pielāgošana (`modelis.py`, `analize.py`), izmaksu kalkulators, grafiki, animācija un Pygame simulators (`grafiki.py`, `animacija.py`, `simulators.py`).
 - **Kopā:** mērījumu brauciens, datu pārbaude (`parbaude.py`), `galvenais.py`, notebook, ziņojums un README.
 

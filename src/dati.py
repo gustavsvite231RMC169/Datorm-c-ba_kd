@@ -3,8 +3,8 @@
 Visi mērījumi tiek lasīti no CSV failiem mapē data/ (vadlīnijas aizliedz
 datus ievadīt tikai kodā).
 """
+from __future__ import annotations
 from pathlib import Path
-import warnings
 
 import numpy as np
 import pandas as pd
@@ -12,20 +12,14 @@ import pandas as pd
 SAKNE = Path(__file__).resolve().parent.parent
 DATI = SAKNE / "data"
 MERIJUMI = DATI / "merijumi.csv"
-PARAUGS = DATI / "paraugs" / "merijumi_paraugs.csv"
 AUTO = DATI / "auto_parametri.csv"
 
 
 def nolasit_merijumus(cels: Path | None = None) -> pd.DataFrame:
-    """Nolasa mērījumus. Ja data/merijumi.csv vēl ir tukšs, izmanto paraugdatus."""
-    cels = Path(cels) if cels else MERIJUMI
-    df = pd.read_csv(cels)
-    if df.empty and cels == MERIJUMI:
-        warnings.warn(
-            "data/merijumi.csv vēl nav datu – izmantoju SINTĒTISKOS paraugdatus "
-            "no data/paraugs/. Tos nedrīkst izmantot ziņojumā!"
-        )
-        df = pd.read_csv(PARAUGS)
+    """Nolasa mērījumus no data/merijumi.csv (vai dotā CSV faila)."""
+    df = pd.read_csv(Path(cels) if cels else MERIJUMI)
+    if df.empty:
+        raise ValueError("Mērījumu failā nav datu. Palaid: python -m src.importet_tabulu")
     return df
 
 

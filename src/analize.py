@@ -1,8 +1,9 @@
-"""Papildu analīze (B loma): optimālā ātruma nenoteiktība, parametru ietekme,
-rokas aprēķins, vēja novērtējums un apgriezienu modeļa salīdzinājums.
+"""Papildu analīze: parametru ietekme, patēriņa sadalījums,
+teorijas nobīde, rokas aprēķins un vēja novērtējums.
 
 Funkcijas izmanto tikai src/dati.py un src/modelis.py līguma funkcijas.
 """
+from __future__ import annotations
 import numpy as np
 import pandas as pd
 
@@ -11,7 +12,7 @@ from src import dati, modelis
 # Scenāriji parametru izpētei. Izmaiņas ir tipiski literatūras novērtējumi,
 # tie ir pieņēmumi, nevis mērījumi (jāmin ziņojumā).
 SCENARIJI = {
-    "Bāze (pašreizējie parametri)": {},
+    "Bāze (kalibrēts pēc mērījumiem)": {},
     "+2 pasažieri un bagāža (+200 kg)": {"masa_ar_pasazieriem": +200},
     "Jumta kaste ($C_d A$ +20 %)": {"Cd": 1.20},
     "Zems riepu spiediens ($C_{rr}$ +20 %)": {"Crr": 1.20},
@@ -62,40 +63,23 @@ def parametru_ietekmes_tabula(p: dict, scenariji: dict = SCENARIJI, atrums_kmh=9
     return pd.DataFrame(rindas)
 
 
-def bootstrap_optimalais_atrums(df: pd.DataFrame, n_atkartojumi=1000, seed=1) -> dict:
-    """Optimālā ātruma nenoteiktība ar bootstrap metodi.
+def paterina_sadalijums(v_kmh, popt) -> dict:
+    """Pielāgotā modeļa locekļi: kur aiziet degviela katrā ātrumā, l/100 km.
 
-    Katrā atkārtojumā katram ātrumam no tā mērījumiem izvēlas tikpat daudz rindu
-    ar atlikšanu, no jauna apkopo, pielāgo modeli un atrod optimālo ātrumu.
-    Izkliede starp atkārtojumiem parāda, cik stabils ir rezultāts.
-
-    Ierobežojums: ja katrā ātrumā ir tikai 2-4 mērījumi, bootstrap nenoteiktību
-    novērtē par zemu (izlasē nevar parādīties vērtības, kuru tajā nav). Ziņojumā
-    intervālu jāsauc par apakšējo novērtējumu.
+    a/v ir iekšējie zudumi (dzinēja berze, palīgierīces), b ir rites
+    pretestība, c·v² ir gaisa pretestība. Summa ir pielāgotā līkne.
     """
-    rng = np.random.default_rng(seed)
-    grupas = [g for _, g in df.groupby("atrums_kmh")]
-    paraugi = []
-    for _ in range(n_atkartojumi):
-        izlase = pd.concat(
-            [g.iloc[rng.integers(0, len(g), len(g))] for g in grupas], ignore_index=True
-        )
-        apk = dati.apkopot_pa_atrumiem(izlase)
-        try:
-            popt, _ = modelis.pielagot(apk["atrums_kmh"], apk["paterins_l100km"])
-        except RuntimeError:  # curve_fit dažreiz nekonverģē, šādu izlasi izlaižam
-            continue
-        v_opt, _ = modelis.optimalais_atrums(lambda v: modelis.empiriskais_modelis(v, *popt))
-        paraugi.append(v_opt)
-    paraugi = np.array(paraugi)
-    return {
-        "videjais": float(np.mean(paraugi)),
-        "std": float(np.std(paraugi, ddof=1)),
-        "p2_5": float(np.percentile(paraugi, 2.5)),
-        "p97_5": float(np.percentile(paraugi, 97.5)),
-        "n": int(len(paraugi)),
-        "paraugi": paraugi,
-    }
+    a, b, c = popt
+    v = np.asarray(v_kmh, dtype=float)
+    return {"Iekšējie zudumi a/v": a / v, "Rites pretestība b": np.full_like(v, b),
+            "Gaisa pretestība c·v²": c * v**2}
+
+
+def teorijas_nobide(apkopots, p: dict) -> pd.DataFrame:
+    """Par cik procentiem izmērītais patēriņš pārsniedz teorētisko katrā ātrumā."""
+    q_t = modelis.teoretiskais_paterins(apkopots["atrums_kmh"], p)
+    return pd.DataFrame({"atrums_kmh": apkopots["atrums_kmh"],
+                         "nobide_proc": 100 * (apkopots["paterins_l100km"].to_numpy() / q_t - 1)})
 
 
 def rokas_aprekins(v_kmh: float, p: dict) -> dict:
@@ -133,25 +117,3 @@ def efektivais_vejs(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     v = t["atrums_kmh"] / 3.6
     t["vejs_ms"] = t["starpiba_AB"] * p["eta"] * E / (2 * p["gaisa_blivums"] * p["Cd"] * p["A"] * v * 1e5)
     return t
-
-
-def apgriezienu_modelis(df: pd.DataFrame, p: dict, popt) -> dict | None:
-    """Salīdzina klasisko modeli ar apgriezienu modeli uz atsevišķiem mērījumiem.
-
-    Atgriež None, ja datos nav apgriezienu.
-    """
-    d = df.dropna(subset=["apgr_min", "paterins_l100km"])
-    if len(d) < 4 or d["apgr_min"].nunique() < 3:
-        return None
-    koef = modelis.pielagot_apgriezienu_modeli(d["atrums_kmh"], d["apgr_min"], d["paterins_l100km"], p)
-    q_n = modelis.paterins_apgriezienu_modelis(d["atrums_kmh"], d["apgr_min"], koef, p)
-    q_klas = modelis.empiriskais_modelis(d["atrums_kmh"], *popt)
-    return {
-        "koef": koef,
-        "q_merits": d["paterins_l100km"].to_numpy(dtype=float),
-        "q_apgr": np.asarray(q_n, dtype=float),
-        "q_klasiskais": np.asarray(q_klas, dtype=float),
-        "parnesums": d["parnesums"].to_numpy() if "parnesums" in d else None,
-        "novertejums_apgr": modelis.novertet(d["paterins_l100km"], q_n),
-        "novertejums_klasiskais": modelis.novertet(d["paterins_l100km"], q_klas),
-    }

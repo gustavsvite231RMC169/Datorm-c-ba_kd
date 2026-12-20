@@ -53,15 +53,9 @@
 \begin{tabular}{rl}
 Autori: & Normunds Lucijanovs (231RMC166) \\
         & Gustavs Vīte (231RMC169) \\[0.5em]
-Pasniedzējs: & \aizpildit{vārds, uzvārds} \\
+Pasniedzējs: & Dairis Rihards Irbe \\
 \end{tabular}
 \vfill
-\ifparaugdati
-\fcolorbox{red}{red!8}{\parbox{0.85\textwidth}{\centering\bfseries\color{red}
-UZMANĪBU: šajā versijā izmantoti SINTĒTISKI paraugdati.\\
-Skaitļi un secinājumi nav īsti. Iesniegt drīkst tikai pēc īstajiem mērījumiem.}}
-\vspace{1cm}
-\fi
 
 {Rīga, 2026\par}
 \end{titlepage}
@@ -81,7 +75,7 @@ Darba mērķis ir ar Python palīdzību noskaidrot, kā vieglā auto degvielas p
   \item cik maksā ātrāka braukšana salīdzinājumā ar ietaupīto laiku.
 \end{enumerate}
 
-Python šeit nav tikai kalkulators. Tas ļauj apstrādāt visus \merijumuSkaits{} mērījumus vienādi, pielāgot nelineāru modeli, novērtēt rezultāta nenoteiktību ar \bootN{} bootstrap atkārtojumiem, pārbaudīt, kā rezultātu maina auto parametri un vējš, un automātiski atrast aizdomīgus mērījumus.
+Python šeit nav tikai kalkulators. Tas ļauj apstrādāt visus \merijumuSkaits{} mērījumus vienādi, pielāgot nelineāru modeli, salīdzināt mērījumus ar teoriju un saprast, kāpēc tie atšķiras, pārbaudīt, kā rezultātu maina auto parametri un vējš, automātiski atrast aizdomīgus mērījumus un ar interaktīvu Pygame simulatoru „izbraukt” ar mūsu modeli pašiem.
 
 % ---------------------------------------------------------------- 2
 \section{Eksperiments}
@@ -112,7 +106,7 @@ Degvielas cena & \degvCena{}~EUR/l & 95 benzīns \\
 
 \subsection{Mērījumu metodika}
 
-Mērījumiem izvēlējāmies līdzenu ceļa posmu \aizpildit{kur, garums}, ko braucām abos virzienos (A un B). Divi virzieni vajadzīgi tāpēc, ka vējš un neliels ceļa slīpums vienā virzienā patēriņu palielina, bet otrā samazina, un vidējā vērtībā to ietekme lielā mērā kompensējas.
+Mērījumiem izvēlējāmies līdzenu ceļa posmu, ko braucām abos virzienos (A un B). Divi virzieni vajadzīgi tāpēc, ka vējš un neliels ceļa slīpums vienā virzienā patēriņu palielina, bet otrā samazina, un vidējā vērtībā to ietekme lielā mērā kompensējas.
 
 Katram ātrumam no \atrumsMin{} līdz \atrumsMax{}~km/h ar soli 10~km/h veicām divus atkārtojumus katrā virzienā. Procedūra katram posmam:
 \begin{enumerate}[nosep]
@@ -121,7 +115,7 @@ Katram ātrumam no \atrumsMin{} līdz \atrumsMax{}~km/h ar soli 10~km/h veicām 
   \item tikai pēc tam atiestatīts brauciena datora vidējā patēriņa rādītājs;
   \item pēc 2--3~km pasažieris pierakstīja patēriņu, apgriezienus, pārnesumu un temperatūru.
 \end{enumerate}
-Apsilde, gaismas un ventilators visos posmos bija vienā režīmā. Mērījumu apstākļi: brauciens B1 2026.~gada 1.~decembrī, gaisa temperatūra 2~°C, ceļa segums asfalts. Vējš netika mērīts, un analīzē to tieši neņemam vērā (sk. ierobežojumus). \aizpildit{laiks, pasažieri, riepu spiediens} Visus datus pierakstīja pasažieris, nevis vadītājs.
+Apsilde, gaismas un ventilators visos posmos bija vienā režīmā. Mērījumu apstākļi: brauciens B1 2026.~gada 1.~decembrī, gaisa temperatūra 2~°C, ceļa segums asfalts, riepu spiediens 2,2~bar, automašīnā 2 cilvēki (vadītājs un pasažieris). Vējš netika mērīts, un analīzē to tieši neņemam vērā (sk. ierobežojumus). Visus datus pierakstīja pasažieris, nevis vadītājs.
 
 % ---------------------------------------------------------------- 3
 \section{Teorija}
@@ -162,15 +156,6 @@ Q_A - Q_B = \frac{2\rho C_d A\, v\, w}{\eta E},
 \end{equation}
 no kurienes no mūsu datiem var novērtēt efektīvo vēju (kopā ar ceļa slīpumu).
 
-\subsection{Modelis ar dzinēja apgriezieniem}
-
-Modelis \eqref{eq:q} pieņem, ka iekšējie zudumi $P_0$ ir nemainīgi. Patiesībā berzes un sūknēšanas zudumi aug ar apgriezieniem $n$, tāpēc tajā pašā ātrumā zemākā pārnesumā patēriņš ir lielāks. To ņem vērā papildināts modelis (tā saucamā Vilansa taisne, \cite{guzzella}):
-\begin{equation}
-P_d = Q\,v\,E = P_0 + k_n\, n + \frac{(F_a + F_r)\,v}{\eta}.
-\label{eq:willans}
-\end{equation}
-Tas ir lineārs attiecībā pret nezināmajiem $P_0$, $k_n$ un $1/\eta$, tāpēc to var atrisināt ar mazāko kvadrātu metodi.
-
 % ---------------------------------------------------------------- 4
 \section{Aprēķinu metodika un Python realizācija}
 
@@ -190,7 +175,8 @@ importet\_tabulu.py & mērījumu Excel tabula $\rightarrow$ CSV \\
 dati.py & datu nolasīšana, vidējās vērtības, nenoteiktība \\
 parbaude.py & aizdomīgu mērījumu atrašana \\
 modelis.py & fizikālais modelis, pielāgošana, optimālais ātrums, izmaksas \\
-analize.py & bootstrap, parametru ietekme, vējš, apgriezienu modelis \\
+analize.py & patēriņa sadalījums, parametru ietekme, teorijas nobīde, vējš \\
+simulators.py & interaktīvs Pygame simulators \\
 grafiki.py, animacija.py & grafiki un animācija \\
 eksports.py & rezultāti JSON un \LaTeX{} formātā šim ziņojumam \\
 \bottomrule
@@ -207,13 +193,29 @@ Katram ātrumam vispirms aprēķinām vidējo katrā virzienā un pēc tam abu v
 
 Modeli \eqref{eq:abc} pielāgojam vidējām vērtībām ar \texttt{scipy.optimize.curve\_fit}, izmantojot nenoteiktības kā svarus. No pielāgotajiem $a$, $b$, $c$ pie pieņemtās $\eta$ atgūstam efektīvos fizikālos lielumus $C_d A$, $C_{rr}$ un $P_0$ un salīdzinām tos ar \ref{tab:auto}.~tabulu. Atsevišķi aprēķinām arī teorētisko līkni tikai no auto parametriem, bez pielāgošanas.
 
-\subsection{Optimālais ātrums un tā nenoteiktība}
+\subsection{Optimālais ātrums un praktiski vienāda patēriņa diapazons}
 
-Optimālo ātrumu atrodam skaitliski ar \texttt{scipy.optimize.minimize\_scalar} intervālā 30--130~km/h un pārbaudām ar analītisko formulu \eqref{eq:vopt}. Lai novērtētu, cik droši to zinām, izmantojam bootstrap metodi \cite{efron}: \bootN{} reizes katram ātrumam no tā mērījumiem nejauši izvēlamies tikpat daudz mērījumu ar atlikšanu, no jauna pielāgojam modeli un atrodam $v_{\text{opt}}$. Iegūto vērtību sadalījums parāda rezultāta stabilitāti.
+Optimālo ātrumu atrodam divos neatkarīgos veidos: analītiski ar formulu \eqref{eq:vopt} un skaitliski ar \texttt{scipy.optimize.minimize\_scalar} intervālā 30--130~km/h. Ja abi sakrīt, aprēķins ir pareizs.
+
+Tik pat svarīgi ir saprast, cik „ass” ir minimums. Brauciena dators patēriņu rāda ar \pielaide{}~l/100~km izšķirtspēju, tāpēc meklējam visus ātrumus, kuros modeļa patēriņš ir ne vairāk kā par \pielaide{}~l/100~km lielāks par minimumu. Šajā diapazonā atšķirību ar mūsu mērinstrumentu nevar pat ieraudzīt, tātad visi šie ātrumi praktiski ir vienlīdz ekonomiski.
+
+\subsection{Patēriņa sadalījums un kalibrētais modelis}
+
+Modeļa \eqref{eq:abc} locekļi tieši parāda, kur aiziet degviela: $a/v$ ir iekšējie zudumi, $b$ ir rites pretestība un $cv^2$ ir gaisa pretestība. Tos aprēķinām katram ātrumam.
+
+Parametru ietekmes pētījumam izmantojam \emph{kalibrēto} modeli: formulā \eqref{eq:q} pieņemtos $C_d$, $C_{rr}$ un $P_0$ aizstājam ar efektīvajām vērtībām no pielāgošanas. Šis modelis precīzi atkārto izmērīto līkni, tāpēc scenāriji sākas no realitātes, nevis no pieņēmumiem.
 
 \subsection{Datu ticamības pārbaude}
 
-Pirms analīzes katru mērījumu automātiski pārbaudām trīs veidos: patēriņš salīdzinājumā ar teorētisko modeli (pieļaujam 0,8 līdz 1,35 reizes modeļa vērtību), apgriezieni salīdzinājumā ar pārnesumu (attiecību apgr./min uz km/h nosakām no pašiem datiem, pieļaujam 10~\%) un atkārtojumi savā starpā (ne vairāk par 0,5~l/100~km). Šajā datu kopā pārbaude atrada \aizdomiguSkaits{} aizdomīgas rindas. Septiņās rindās (30 un 40~km/h) patēriņš ir lielāks par 1,35 reizes teorētiskā modeļa vērtību. Tās nav pārrakstīšanās kļūdas: teorētiskais modelis ar pieņemtajiem parametriem patēriņu novērtē par zemu visos ātrumos, un zemos pārnesumos aukstā laikā patēriņš tiešām ir lielāks, tāpēc šīs rindas paturējām. Pārējās septiņās rindās (80 un 110~km/h) apgriezieni neatbilst 5.~pārnesuma attiecībai, jo apgriezienus nolasījām no mēraparātu paneļa un pierakstījām noapaļotus. Patēriņa analīzi tas neietekmē. Analīzē izslēgti \izslegtoSkaits{} mērījumi. Visi mērījumi ir \ref{pielikums:dati}.~pielikumā.
+Pirms analīzes katru mērījumu automātiski pārbaudām pēc trim vienkāršiem noteikumiem:
+\begin{enumerate}[nosep]
+  \item \textbf{neticama vērtība}: patēriņš ir mazāks par pusi vai lielāks par divreiz teorētisko (tā atrod, piemēram, aizmirstu komatu);
+  \item \textbf{atšķiras no pārējiem}: patēriņš atšķiras no tā paša ātruma visu mērījumu mediānas vairāk par 0,5~l/100~km (tā atrod, piemēram, neatiestatītu brauciena datoru);
+  \item \textbf{apgriezieni neatbilst pārnesumam}: attiecība apgr./min uz km/h atšķiras no tā paša pārnesuma mediānas vairāk par 10~\%.
+\end{enumerate}
+Ar teoriju salīdzinām tikai ļoti platā joslā, jo teorētiskais modelis ar pieņemtajiem parametriem pats var kļūdīties par desmitiem procentu. Mediāna ir labāks atskaites punkts, jo viena kļūdaina vērtība to nemaina.
+
+Šajā datu kopā pārbaude atrada \aizdomiguSkaits{} aizdomīgas rindas, un visas tās ir apgriezienu rindas pie 80 un 110~km/h, kur attiecība neatbilst 5.~pārnesumam. Iemesls ir tas, ka apgriezienus nolasījām no mēraparātu paneļa un pierakstījām noapaļotus. Patēriņa vērtības pārbaudi izturēja visas, tāpēc patēriņa analīzi tas neietekmē, un apgriezienus izmantojam tikai datu pārbaudei. Analīzē izslēgti \izslegtoSkaits{} mērījumi. Visi mērījumi ir \ref{pielikums:dati}.~pielikumā.
 
 % ---------------------------------------------------------------- 5
 \section{Rezultāti}
@@ -246,31 +248,35 @@ $v$, km/h & $Q$, l/100 km & $\Delta Q$ & $n$ & Modelis & Atlikums \\
 
 \subsection{Modelis un optimālais ātrums}
 
-Pielāgotā modeļa koeficienti: $a = \koefA \pm \koefAerr$, $b = \koefB \pm \koefBerr$, $c = \koefC \pm \koefCerr$ (ar $v$ km/h un $Q$ l/100~km). Modelis apraksta vidējās vērtības ar $R^2 = \RkvPiel$ un vidējo kvadrātisko novirzi \RMSEPiel{}~l/100~km. Teorētiskā līkne tikai no auto parametriem dod $R^2 = \RkvTeor$ un \RMSETeor{}~l/100~km (\ref{fig:paterins}.~attēls).
+Pielāgotā modeļa koeficienti: $a = \koefA \pm \koefAerr$, $b = \koefB \pm \koefBerr$, $c = \koefC \pm \koefCerr$ (ar $v$ km/h un $Q$ l/100~km). Modelis apraksta vidējās vērtības ar $R^2 = \RkvPiel$ un vidējo kvadrātisko novirzi \RMSEPiel{}~l/100~km. Teorētiskā līkne, kas aprēķināta tikai no pieņemtajiem auto parametriem, ir zemāka par mērījumiem visos ātrumos: izmērītais patēriņš to pārsniedz par \teorNobideMin{}--\teorNobideMax{}~\% (vidēji par \teorNobideVid{}~\%), un visvairāk mazos ātrumos (\ref{fig:paterins}.~attēls).
 
 No koeficientiem pie $\eta = \autoEta$ iegūstam efektīvās vērtības $C_d A = \CdAef$~m$^2$, $C_{rr} = \Crref$ un $P_0 = \Pnulef$~W. Salīdzinot ar \ref{tab:auto}.~tabulu, $C_d A$ gandrīz sakrīt ar pieņemto ($0{,}29 \cdot 2 = 0{,}58$~m$^2$), bet $C_{rr}$ ir par aptuveni trešdaļu lielāks un $P_0$ ir aptuveni pusotru reizi lielāks par pieņemto 8000~W. Tas atbilst tam, ka mērījumi bija aukstā laikā (2~°C), kad riepas ir cietākas un dzinēja berze lielāka, un tieši tāpēc teorētiskais modelis patēriņu novērtē par zemu.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{paterins_pret_atrumu.pdf}
-\caption{Izmērītais patēriņš, pielāgotais un teorētiskais modelis. Pelēkā josla ir optimālā ātruma 95~\% bootstrap intervāls.}
+\caption{Izmērītais patēriņš, pielāgotais un teorētiskais modelis. Pelēkajā joslā patēriņš atšķiras no minimuma ne vairāk kā par \pielaide{}~l/100~km.}
 \label{fig:paterins}
 \end{figure}
 
-Vismazākais patēriņš ir pie $v_{\text{opt}} = \vOpt$~km/h, un tas ir \qMin{}~l/100~km. Bootstrap dod standartnovirzi \vOptStd{}~km/h un 95~\% intervālu no \vOptLo{} līdz \vOptHi{}~km/h (\ref{fig:bootstrap}.~attēls). Teorētiskais modelis dod \vOptTeor{}~km/h. Atlikumi (\ref{fig:atlikumi}.~attēls) parāda, vai modelim ir sistemātiska novirze kādā ātrumu diapazonā.
+Vismazākais patēriņš ir pie $v_{\text{opt}} = \vOpt$~km/h, un tas ir \qMin{}~l/100~km. Analītiskā formula \eqref{eq:vopt} dod \vAnalit{}~km/h, tātad abas metodes sakrīt. Minimums tomēr ir ļoti lēzens: no \diapNo{} līdz \diapLidz{}~km/h patēriņš atšķiras no minimuma mazāk nekā par \pielaide{}~l/100~km. Teorētiskais modelis optimumu paredz pie \vOptTeor{}~km/h. Atlikumi (\ref{fig:atlikumi}.~attēls) parāda, ka pielāgotajam modelim nav sistemātiskas novirzes, bet teorētiskais modelis novērtē par zemu visos ātrumos.
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}{0.49\textwidth}\centering
-\includegraphics[width=\linewidth]{optimala_atruma_sadalijums.pdf}
-\caption{Optimālā ātruma sadalījums \bootN{} bootstrap atkārtojumos.}
-\label{fig:bootstrap}
-\end{minipage}\hfill
-\begin{minipage}{0.49\textwidth}\centering
-\includegraphics[width=\linewidth]{atlikumi.pdf}
+\includegraphics[width=0.75\textwidth]{atlikumi.pdf}
 \caption{Modeļu atlikumi (mērījums mīnus modelis).}
 \label{fig:atlikumi}
-\end{minipage}
+\end{figure}
+
+\subsection{Kur aiziet degviela}
+
+\ref{fig:sadalijums}.~attēlā redzams, kā patēriņš sadalās starp iekšējiem zudumiem, rites un gaisa pretestību. Pie 50~km/h iekšējie zudumi veido \sadIeksPiecdesmit{}~\%, rites pretestība \sadRitesPiecdesmit{}~\% un gaisa pretestība tikai \sadGaissPiecdesmit{}~\% patēriņa. Pie 90~km/h gaisa pretestība jau ir lielākā daļa: \sadGaissDevindesmit{}~\%, bet iekšējie zudumi samazinās līdz \sadIeksDevindesmit{}~\%. Tieši tāpēc patēriņa līknei ir U forma: lēni braucot degvielu „apēd” dzinēja darbība pati par sevi, ātri braucot gaiss.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{paterina_sadalijums.pdf}
+\caption{Patēriņa sadalījums pēc pielāgotā modeļa locekļiem.}
+\label{fig:sadalijums}
 \end{figure}
 
 \subsection{Izmaksas}
@@ -299,7 +305,7 @@ $v$, km/h & Degviela, l & Izmaksas, EUR & Laiks, min \\
 
 \subsection{Parametru ietekme}
 
-Ar teorētisko modeli pārbaudījām, kā patēriņu maina slodze, aerodinamika, riepas un vējš (\ref{tab:ietekme}.~tabula, \ref{fig:ietekme}.~attēls). Izmaiņas ir tipiski novērtējumi, nevis mērījumi.
+Ar kalibrēto modeli pārbaudījām, kā patēriņu maina slodze, aerodinamika, riepas un vējš (\ref{tab:ietekme}.~tabula, \ref{fig:ietekme}.~attēls). Izmaiņas ir tipiski novērtējumi, nevis mērījumi.
 
 \begin{table}[htbp]
 \centering
@@ -323,36 +329,35 @@ Scenārijs & $Q$, l/100 km & Izmaiņa, \% & $v_{\text{opt}}$, km/h \\
 
 Kā paredz formula \eqref{eq:vopt}, masa un rites pretestība maina tikai koeficientu $b$, tāpēc optimālais ātrums nemainās. Jumta kaste un vējš maina gaisa pretestību, tāpēc arī optimālo ātrumu.
 
-\ifapgrmodelis
-\subsection{Modelis ar dzinēja apgriezieniem}
-
-Pielāgojot modeli \eqref{eq:willans} atsevišķiem mērījumiem, ieguvām $P_0 = \apgrPnul \pm \apgrPnulErr$~W, $k_n = \apgrKn \pm \apgrKnErr$~W/(apgr./min) un $\eta = \apgrEta \pm \apgrEtaErr$. Vidējā kvadrātiskā novirze ir \apgrRMSE{}~l/100~km, salīdzinot ar \klasRMSE{}~l/100~km klasiskajam modelim (\ref{fig:modeli}.~attēls). Koeficients $k_n$ ir negatīvs un tikai nedaudz lielāks par savu nenoteiktību, kas fizikāli nav ticami (berzes zudumi ar apgriezieniem nevar samazināties). Iemesls ir noapaļotie apgriezienu nolasījumi, tāpēc mūsu dati neļauj pierādīt apgriezienu ietekmi.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.6\textwidth]{modelu_salidzinajums.pdf}
-\caption{Modeļa patēriņš pret izmērīto. Jo tuvāk diagonālei, jo labāks modelis.}
-\label{fig:modeli}
-\end{figure}
-\fi
-
 \subsection{Animācija}
 
-Animācija \texttt{results/animations/divi\_auto.gif} parāda divus auto, kas brauc vienu maršrutu ar dažādiem ātrumiem, un katram skaitītāju ar iztērēto degvielu un naudu. \ref{fig:animacija}.~attēlā redzams tās pēdējais kadrs.
+Animācija \texttt{results/animations/divi\_auto.gif} parāda divus vienādus auto, kas vienlaikus izbrauc no Rīgas uz Liepāju: viens ar \izmLenais{}~km/h, otrs ar \izmAtrais{}~km/h. Katram auto braucot skaitās laiks, iztērētā degviela un nauda. Ātrākais auto finišā ierodas pirmais, un tā skaitītāji apstājas, bet lēnākais vēl turpina braukt. \ref{fig:animacija}.~attēlā redzams pēdējais kadrs, kad abi auto ir galā: tajā var tieši salīdzināt, ko dod ātrāka braukšana un cik tā maksā.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.8\textwidth]{animacija_kadrs.pdf}
-\caption{Animācijas pēdējais kadrs: abi auto ir galā, redzamas kopējās izmaksas.}
+\includegraphics[width=\textwidth]{animacija_kadrs.pdf}
+\caption{Animācijas pēdējais kadrs: abi auto ir Liepājā, katram redzams brauciena laiks, iztērētā degviela un izmaksas.}
 \label{fig:animacija}
 \end{figure}
+
+\subsection{Interaktīvais simulators}
+
+Lai rezultātu varētu „sajust”, uzrakstījām Pygame simulatoru, ko palaiž ar komandu \texttt{python -m src.simulators}. Lietotājs ar bultiņām maina ātrumu, un ekrānā redz pašreizējo patēriņu, nobraukto attālumu, iztērēto degvielu un naudu, kā arī punktu uz modeļa līknes $Q(v)$. Laiks simulācijā iet 60 reizes ātrāk. Virs 90~km/h parādās brīdinājums, jo ārpus apdzīvotām vietām ātrāk braukt nav atļauts.
+
+\IfFileExists{atteli/simulators.png}{%
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{simulators.png}
+\caption{Pygame simulators: brauciens ar 80~km/h.}
+\label{fig:simulators}
+\end{figure}}{\aizpildit{ekrānuzņēmums: palaid python -m src.simulators --ekranuznemums un python -m src.galvenais}}
 
 % ---------------------------------------------------------------- 6
 \section{Rezultātu pārbaude un ierobežojumi}
 
-\subsection{Rokas aprēķins}
+\subsection{Aprēķina pārbaude pie \rokasV{}~km/h}
 
-Pārbaudām teorētisko modeli pie $v = \rokasV$~km/h $= \rokasVms$~m/s ar kalkulatoru:
+Lai pārliecinātos, ka programma rēķina pareizi, teorētisko patēriņu pie $v = \rokasV$~km/h $= \rokasVms$~m/s aprēķinām arī pa soļiem:
 \begin{align*}
 F_a &= \tfrac12 \cdot \autoRho \cdot \autoCd \cdot \autoA \cdot \rokasVms^2 \approx \rokasFa~\text{N},\\
 F_r &= \autoCrr \cdot \autoMasa \cdot 9{,}81 \approx \rokasFr~\text{N},\\
@@ -364,10 +369,11 @@ Python funkcija \texttt{teoretiskais\_paterins} dod \rokasQpy{}~l/100~km, tātad
 
 Kodam ir automātiskie testi (\texttt{python -m pytest}), kas pārbauda, ka:
 \begin{itemize}[nosep]
-  \item modelis pie 90~km/h sakrīt ar rokas aprēķinu;
+  \item modelis pie 90~km/h dod to pašu rezultātu, ko aprēķins pa soļiem;
   \item pielāgošana no modeļa ģenerētiem datiem atgūst zināmos parametrus;
   \item atrastais optimālais ātrums tiešām ir minimums;
-  \item bez vēja vēja modelis sakrīt ar pamatmodeli, un apgriezienu modelis atgūst zināmos $P_0$, $k_n$, $\eta$;
+  \item bez vēja vēja modelis sakrīt ar pamatmodeli, un kalibrētais modelis precīzi atkārto pielāgoto līkni;
+  \item patēriņa sadalījuma locekļu summa ir pielāgotā līkne, un simulators pareizi skaita degvielu un naudu;
   \item datu pārbaude atrod tīši ieliktas kļūdas (aizmirstu komatu, nepareizu pārnesumu).
 \end{itemize}
 
@@ -377,24 +383,65 @@ Kodam ir automātiskie testi (\texttt{python -m pytest}), kas pārbauda, ka:
   \item \textbf{Brauciena dators} rāda patēriņu ar 0,1~l/100~km izšķirtspēju, un tā precizitāte nav zināma. To varētu pārbaudīt ar pilnas tvertnes metodi.
   \item \textbf{Konstanta lietderība $\eta$.} Patiesībā dzinēja lietderība ir atkarīga no slodzes un apgriezieniem, tāpēc mazos ātrumos modelis patēriņu var novērtēt par zemu.
   \item \textbf{Vējš un slīpums} netika mērīti. Tie kompensējas tikai daļēji, ja vējš mērījumu laikā mainījās.
-  \item \textbf{Apgriezieni} pierakstīti noapaļoti, tāpēc apgriezienu modeļa rezultāts nav ticams.
+  \item \textbf{Apgriezieni} pierakstīti noapaļoti, tāpēc tos izmantojam tikai datu pārbaudei.
   \item \textbf{Viens brauciens} vienā temperatūrā (2~°C), un daudzi atkārtojumi ir vienādi, tāpēc nenoteiktība ir novērtēta par zemu.
   \item \textbf{Auto parametri} ($C_d$, $A$, $C_{rr}$, $P_0$) ir novērtējumi, tāpēc pielāgotie fizikālie lielumi ir zināmi tikai līdz pieņemtajai $\eta$.
-  \item \textbf{Bootstrap} ar 4 mērījumiem katrā ātrumā novērtē nenoteiktību par zemu, tāpēc intervāls ir apakšējais novērtējums.
   \item \textbf{Programma} derīga tikai nemainīgam ātrumam uz līdzena ceļa. Paātrinājums, pilsētas satiksme un auksts dzinējs modelī nav iekļauti.
 \end{itemize}
 
 % ---------------------------------------------------------------- 7
 \section{Diskusija}
 
-\aizpildit{Pēc īstajiem mērījumiem: 1) vai mērījumi atbilst U formas līknei un kur ir minimums; 2) cik labi sakrīt pielāgotais un teorētiskais modelis un kur tie atšķiras (mazos ātrumos?); 3) vai efektīvie $C_d A$, $C_{rr}$, $P_0$ ir ticami; 4) ko nozīmē izmaksu rezultāts ikdienā; 5) kas pārsteidza.}
+\subsection{Vai patēriņa līknei ir U forma}
+
+Jā. Mērījumi apstiprina gaidīto U formu: patēriņš ir vislielākais lēnākajā ātrumā (30~km/h, 7,65~l/100~km), samazinās līdz minimumam un tad vienmērīgi aug līdz 8,25~l/100~km pie 110~km/h (\ref{tab:apkopojums}.~tabula). Mazākā izmērītā vidējā vērtība ir pie 50~km/h (6,25~l/100~km), bet pielāgotā modeļa minimums ir pie \vOpt{}~km/h. Tas nav pretrunā: starpība starp 50 un 60~km/h ir tikai 0,05~l/100~km, mazāka par brauciena datora izšķirtspēju 0,1~l/100~km. Tāpēc godīgāk ir runāt nevis par vienu „ideālo” ātrumu, bet par diapazonu \diapNo{}--\diapLidz{}~km/h, kurā patēriņš ar mūsu mērinstrumentu nav atšķirams no minimuma.
+
+U formas cēlonis redzams patēriņa sadalījumā (\ref{fig:sadalijums}.~attēls): lēni braucot lielāko daļu degvielas patērē dzinēja iekšējie zudumi, jo tie rodas katru sekundi neatkarīgi no nobrauktā attāluma, bet ātri braucot gaisa pretestība, kas aug ar $v^2$.
+
+\subsection{Teorētiskais un pielāgotais modelis}
+
+Pielāgotais modelis apraksta mērījumus ar vidējo novirzi \RMSEPiel{}~l/100~km, kas ir tikpat liela kā brauciena datora izšķirtspēja. Labāku sakritību ar šiem datiem nevar ne sagaidīt, ne pārbaudīt. Teorētiskais modelis ar pieņemtajiem parametriem pareizi paredz līknes formu, bet ir zemāks par mērījumiem visos ātrumos: par 17~\% pie 110~km/h un par 43~\% pie 30~km/h. Absolūti starpība ir aptuveni 1,2--1,3~l/100~km lielos ātrumos un pieaug līdz 2,3~l/100~km pie 30~km/h. Tātad starpībai ir divas daļas: gandrīz nemainīga daļa visos ātrumos un papildu daļa mazos ātrumos.
+
+Nemainīgā daļa nozīmē, ka modelī trūkst zudumu, kas nav atkarīgi no ātruma (koeficients $b$). Papildu daļa mazos ātrumos nozīmē, ka par mazu ir novērtēti iekšējie zudumi (koeficients $a$). Mūsuprāt, galvenais iemesls ir pieņēmums par nemainīgu lietderību $\eta$: lēni braucot, dzinējs ir maz noslogots un strādā mazāk efektīvi, tāpēc reālais patēriņš ir lielāks. Pie 30~km/h auto brauca 2.~pārnesumā, kur apgriezieni uz vienu km/h ir lielāki un līdz ar to arī berzes zudumi. Pie 2~°C uz to vēl uzliekas auksta eļļa. Iespējams, daļu no starpības mazos ātrumos rada arī dzinējs, kas brauciena sākumā vēl nebija pilnībā iesildīts, bet mērījumu secību un dzinēja temperatūru mēs nepierakstījām, tāpēc to pārbaudīt nevaram.
+
+Lielāki iekšējie zudumi izskaidro arī, kāpēc teorētiskais optimums (\vOptTeor{}~km/h) ir zemāks par izmērīto (\vOpt{}~km/h). Pēc \eqref{eq:vopt} $v_{\text{opt}} \propto (a/c)^{1/3}$. Pielāgotajā modelī $P_0$ ir 1,52 reizes lielāks, bet $C_dA$ tikai 1,05 reizes lielāks nekā pieņemts, tātad $v_{\text{opt}}$ jāpalielinās $(1{,}52/1{,}05)^{1/3} \approx 1{,}13$ reizes: $50{,}5 \cdot 1{,}13 \approx 57$~km/h. Tas precīzi sakrīt ar pielāgoto vērtību, tātad optimuma nobīdi pilnībā izskaidro iekšējo zudumu novērtējums.
+
+\subsection{Vai efektīvie parametri ir ticami}
+
+\textbf{$C_dA = \CdAef$~m$^2$} ir tikai par aptuveni 5~\% lielāks nekā pieņemtie $0{,}29 \cdot 2{,}0 = 0{,}58$~m$^2$. Tas ir ticams: $C_d$ un frontālais laukums ir novērtējumi, un aukstā gaisa blīvums pie 2~°C ir nedaudz lielāks par pieņemto. Tātad gaisa pretestību modelis apraksta labi, un to nosaka galvenokārt lielo ātrumu mērījumi.
+
+\textbf{$C_{rr} = \Crref$} ir par aptuveni trešdaļu lielāks nekā pieņemtais \autoCrr{}. Tas joprojām ir vieglā auto riepām ticamā lielumā, un aukstumā riepas un ceļš rada lielāku pretestību. Tomēr šis ir \emph{efektīvais} koeficients: tajā iekļauti visi no ātruma neatkarīgie zudumi, arī pārnesumkārbā un gultņos, un arī $\eta$ kļūda. Tāpēc to nevar uzskatīt par tīru riepu īpašību.
+
+\textbf{$P_0 = \Pnulef$~W} pirmajā brīdī izskatās liels, bet tā ir degvielas jauda. Dalot ar degvielas enerģijas blīvumu, tas atbilst $12\,195~\text{W} / 32~\text{MJ/l} \approx 1{,}37$~l/h, tātad dzinējs bez slodzes patērē aptuveni 1,4~litrus stundā. Pieņemtie 8000~W atbilst 0,9~l/h. Aukstam dzinējam, kurš iesilšanas laikā saņem bagātāku maisījumu, šāda starpība ir ticama. To varētu tieši pārbaudīt, nolasot tukšgaitas patēriņu stundā no brauciena datora, kad auto stāv.
+
+Visi trīs lielumi ir atgūti pie pieņemtās $\eta = \autoEta$. Ja patiesā lietderība būtu cita, visi trīs mainītos proporcionāli. Tāpēc absolūtās vērtības ir zināmas tikai līdz $\eta$ precizitātei, bet to attiecības un secinājums, ka teorijā visvairāk novērtēti par zemu tieši iekšējie zudumi, no $\eta$ nav atkarīgi.
+
+\subsection{Ko izmaksu rezultāts nozīmē ikdienā}
+
+Maršrutā \marsruts{} braukšana \izmAtrais{}, nevis \izmLenais{}~km/h, ietaupa \izmStarpMin{}~minūtes un maksā par \izmStarpEUR{}~EUR vairāk, tātad ietaupītā stunda maksā aptuveni \stundasCena{}~EUR. Uz 1000~km tas ir ap 7~EUR un 83~minūtes. Vai tas ir to vērts, katrs izlemj pats, bet starpība vienā braucienā ir mazāka par vienas kafijas cenu. Tīri ekonomisku iemeslu braukt lēnāk par atļauto ātrumu uz šosejas praktiski nav.
+
+Svarīgi, ka katri nākamie 10~km/h maksā dārgāk: pārejot no 60 uz 70~km/h, ietaupītā stunda maksā ap 1~EUR, no 70 uz 80~km/h ap 2,8~EUR, bet no 80 uz 90~km/h jau \stundasCena{}~EUR (\ref{tab:izmaksas}.~tabula). Laiks, ko ietaupa, turpretī samazinās. Ja šo tendenci turpina, braukšana virs atļautā ātruma ir arī ekonomiski aizvien mazāk izdevīga, pat neņemot vērā drošību un sodus.
+
+Praktiski vēl svarīgāki ir apstākļi un auto stāvoklis (\ref{tab:ietekme}.~tabula). Par 20~\% lielāka rites pretestība, piemēram, no par zemu piepumpētām riepām, palielina patēriņu par 7,5~\%, t.\,i., vairāk nekā braukšana 90, nevis 80~km/h (izmaksas maršrutam pieaug par 6,4~\%). Pretvējš 5~m/s palielina patēriņu par 18~\%. Tātad riepu spiediena pārbaude ietaupa vairāk nekā lēnāka braukšana, un tas neprasa nekādu papildu laiku.
+
+\subsection{Kas mūs pārsteidza}
+
+\begin{itemize}[nosep]
+  \item \textbf{Cik lēzens ir minimums.} Gaidījām vienu skaidru optimālo ātrumu, bet patēriņš ir praktiski vienāds ap 20~km/h platā diapazonā.
+  \item \textbf{Cik daudz teorija kļūdās.} Ar tipiskiem novērtētiem parametriem teorētiskais modelis novērtē patēriņu par zemu vidēji par \teorNobideVid{}~\%. Bez mērījumiem un pielāgošanas mēs to nebūtu pamanījuši.
+  \item \textbf{Vienādi atkārtojumi.} Daudzos ātrumos visi četri nolasījumi bija vienādi. Tas nenozīmē, ka mērījums ir ļoti precīzs, bet gan to, ka brauciena dators patēriņu noapaļo līdz 0,1~l/100~km. Tāpēc aprēķinātā nenoteiktība ir mazāka par patieso, un tieši tāpēc atteicāmies no bootstrap optimālā ātruma intervāla, kas izskatījās nepamatoti šaurs.
+  \item \textbf{Masa gandrīz neietekmē.} Papildu 200~kg palielina patēriņu tikai par 5~\% un optimālo ātrumu nemaina vispār, bet vējš maina abus. Ikdienā vairāk tiek domāts par bagāžu nekā par vēju, kaut gan pēc mūsu rezultātiem jābūt otrādi.
+  \item \textbf{Virzieni sakrita.} No virzienu starpības efektīvais vējš sanāca tikai \vejsMed{}~m/s, tātad, braucot turp un atpakaļ, vējš un slīpums labi kompensējās.
+\end{itemize}
+
+Darba vājākā vieta ir dati: viens brauciens, viena temperatūra un brauciena datora noapaļošana. Tāpēc mūsu skaitliskie rezultāti raksturo tieši šo auto ziemas apstākļos, un vasarā patēriņš visticamāk būtu mazāks. Secinājumi par līknes formu, lēzeno minimumu un ietaupītā laika cenu tomēr, mūsuprāt, ir vispārīgi.
 
 % ---------------------------------------------------------------- 8
 \section{Secinājumi}
 
 \subsection*{Par rezultātiem}
 \begin{enumerate}[nosep]
-  \item BMW E46 320i patēriņš uz attālumu ir vismazākais pie aptuveni \vOpt{}~km/h (\qMin{}~l/100~km), 95~\% intervāls \vOptLo{}--\vOptHi{}~km/h.
+  \item BMW E46 320i patēriņš uz attālumu ir vismazākais pie aptuveni \vOpt{}~km/h (\qMin{}~l/100~km), bet praktiski vienāds visā diapazonā \diapNo{}--\diapLidz{}~km/h.
   \item Modelis $Q = a/v + b + cv^2$ apraksta mērījumus ar vidējo novirzi \RMSEPiel{}~l/100~km. Tas ir tādā pašā lielumā kā vidējo vērtību nenoteiktība (0,03--0,12~l/100~km), tātad modelis apraksta datus mērījumu precizitātes robežās.
   \item Maršrutā \marsruts{} braukšana \izmAtrais{}, nevis \izmLenais{}~km/h, ietaupa \izmStarpMin{}~min un maksā par \izmStarpEUR{}~EUR vairāk, t.\,i., aptuveni \stundasCena{}~EUR par stundu.
   \item Masa un riepas palielina patēriņu, bet optimālo ātrumu nemaina. Gaisa pretestība (jumta kaste, vējš) maina abus.
@@ -402,8 +449,8 @@ Kodam ir automātiskie testi (\texttt{python -m pytest}), kas pārbauda, ka:
 
 \subsection*{Par skaitlisko metožu lietderību}
 \begin{enumerate}[nosep]
-  \item Nelineāru modeli ar svariem ar roku pielāgot būtu ļoti grūti. \texttt{curve\_fit} to izdara un uzreiz dod arī parametru nenoteiktības.
-  \item Bootstrap ļāva novērtēt optimālā ātruma nenoteiktību bez sarežģītas kļūdu pārneses formulas. Tas būtu praktiski neiespējami bez datora.
+  \item Nelineāru modeli ar svariem bez datora pielāgot būtu ļoti grūti. \texttt{curve\_fit} to izdara un uzreiz dod arī parametru nenoteiktības.
+  \item Python ļāva optimumu pārbaudīt divos neatkarīgos veidos (analītiski un skaitliski) un pētīt scenārijus, ko dabā izmērīt nevarētu (jumta kaste, pretvējš).
   \item Automātiskā datu pārbaude un testi palīdzēja atrast kļūdas jau mērījumu tabulā, nevis tikai gala rezultātā.
   \item Kad kods bija gatavs, jaunus mērījumus var apstrādāt un ziņojumu atjaunot ar vienu komandu.
 \end{enumerate}
@@ -411,8 +458,6 @@ Kodam ir automātiskie testi (\texttt{python -m pytest}), kas pārbauda, ka:
 % ---------------------------------------------------------------- literatūra
 \begin{thebibliography}{9}
 \bibitem{gillespie} T. D. Gillespie. \textit{Fundamentals of Vehicle Dynamics}. SAE International, 1992.
-\bibitem{guzzella} L. Guzzella, A. Sciarretta. \textit{Vehicle Propulsion Systems: Introduction to Modeling and Optimization}. 3rd ed. Springer, 2013.
-\bibitem{efron} B. Efron, R. J. Tibshirani. \textit{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
 \bibitem{numpy} C. R. Harris et al. Array programming with NumPy. \textit{Nature}, 585:357--362, 2020.
 \bibitem{scipy} P. Virtanen et al. SciPy 1.0: fundamental algorithms for scientific computing in Python. \textit{Nature Methods}, 17:261--272, 2020.
 \bibitem{matplotlib} J. D. Hunter. Matplotlib: a 2D graphics environment. \textit{Computing in Science \& Engineering}, 9(3):90--95, 2007.

@@ -8,6 +8,7 @@ Patēriņš uz attālumu:
     E  = degvielas enerģijas blīvums, J/l
 Tas ir formā Q(v) = a/v + b + c*v^2.
 """
+from __future__ import annotations
 import numpy as np
 from scipy.optimize import curve_fit, minimize_scalar
 
@@ -90,7 +91,7 @@ def brauciena_izmaksas(v_kmh, attalums_km, paterins_fn, cena_eur_l):
 
 
 # ---------------------------------------------------------------------------
-# Paplašinājumi (B loma): vējš, modeļa novērtējums, apgriezienu modelis
+# Paplašinājumi: vējš, modeļa novērtējums, kalibrētais modelis, diapazons
 # ---------------------------------------------------------------------------
 
 def paterins_ar_veju(v_kmh, p: dict, vejs_ms=0.0):
@@ -125,50 +126,30 @@ def novertet(q_merits, q_modelis) -> dict:
     }
 
 
-def degvielas_jauda(v_kmh, q_l100km, p: dict):
-    """Pārrēķina patēriņu uz attālumu degvielas ķīmiskajā jaudā P_d = Q·v·E, W."""
-    E = ENERGIJAS_BLIVUMS.get(p.get("degvielas_veids", "benzins"), 32e6)
-    return np.asarray(q_l100km, dtype=float) / M_UZ_100KM * kmh_uz_ms(v_kmh) * E
+def kalibreti_parametri(popt, p: dict) -> dict:
+    """Auto parametri, kas pielāgoti mērījumiem.
 
-
-def pretestibas_jauda(v_kmh, p: dict):
-    """Jauda, kas vajadzīga gaisa un rites pretestības pārvarēšanai, W."""
-    f_gaisa, f_rites = pretestibas_speki(v_kmh, p)
-    return (f_gaisa + f_rites) * kmh_uz_ms(v_kmh)
-
-
-def pielagot_apgriezienu_modeli(v_kmh, n_apgr, q_l100km, p: dict) -> dict:
-    """Pielāgo modeli, kurā iekšējo zudumu jauda pieaug ar dzinēja apgriezieniem.
-
-    Klasiskais modelis pieņem konstantu P0. Patiesībā berzes un sūknēšanas zudumi
-    aug ar apgriezieniem, tāpēc tajā pašā ātrumā zemākā pārnesumā patēriņš ir lielāks.
-    Modelis (Vilansa taisne, papildināta ar apgriezieniem):
-
-        P_d = P0 + k_n·n + P_pret / η
-
-    Tas ir lineārs attiecībā pret (P0, k_n, 1/η), tāpēc to atrisina ar mazāko
-    kvadrātu metodi (np.linalg.lstsq) uz atsevišķiem mērījumiem.
-
-    Atgriež vārdnīcu ar P0 [W], k_n [W/(apgr./min)], eta un to standartnovirzēm.
+    Aizstāj C_d, C_rr un P0 ar efektīvajām vērtībām no interpretet(), tāpēc
+    teoretiskais_paterins(v, kalibreti_parametri(popt, p)) sakrīt ar pielāgoto
+    līkni a/v + b + c·v². Uz šī modeļa var droši pētīt parametru ietekmi:
+    tas sākas no mērījumiem, nevis no pieņēmumiem.
     """
-    v_kmh = np.asarray(v_kmh, dtype=float)
-    n_apgr = np.asarray(n_apgr, dtype=float)
-    y = degvielas_jauda(v_kmh, q_l100km, p)
-    X = np.column_stack([np.ones_like(v_kmh), n_apgr, pretestibas_jauda(v_kmh, p)])
-    koef, *_ = np.linalg.lstsq(X, y, rcond=None)
-    brivibas_pakapes = max(len(y) - X.shape[1], 1)
-    s2 = np.sum((y - X @ koef) ** 2) / brivibas_pakapes
-    std = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
-    P0, k_n, inv_eta = koef
-    return {
-        "P0": P0, "P0_std": std[0],
-        "k_n": k_n, "k_n_std": std[1],
-        "eta": 1 / inv_eta, "eta_std": std[2] / inv_eta**2,  # kļūdas pārnese: d(1/x) = dx/x²
-    }
+    ef = interpretet(popt, p)
+    q = dict(p)
+    q["Cd"] = ef["CdA_efektivais_m2"] / p["A"]
+    q["Crr"] = ef["Crr_efektivais"]
+    q["P0"] = ef["P0_efektiva_W"]
+    return q
 
 
-def paterins_apgriezienu_modelis(v_kmh, n_apgr, koef: dict, p: dict):
-    """Patēriņš l/100 km pēc apgriezienu modeļa dotajam ātrumam un apgriezieniem."""
-    E = ENERGIJAS_BLIVUMS.get(p.get("degvielas_veids", "benzins"), 32e6)
-    p_d = koef["P0"] + koef["k_n"] * np.asarray(n_apgr, dtype=float) + pretestibas_jauda(v_kmh, p) / koef["eta"]
-    return p_d / (kmh_uz_ms(v_kmh) * E) * M_UZ_100KM
+def praktiskais_diapazons(funkcija, pielaide=0.1, robezas=(30, 130)):
+    """Ātrumu diapazons, kurā patēriņš ir ne vairāk kā par `pielaide` lielāks par minimumu.
+
+    Pielaide 0,1 l/100 km ir brauciena datora izšķirtspēja: patēriņa atšķirību
+    šajā diapazonā ar mūsu mērinstrumentu nevar pat ieraudzīt.
+    Atgriež (v_no, v_lidz) km/h.
+    """
+    v_opt, q_min = optimalais_atrums(funkcija, robezas)
+    v = np.linspace(robezas[0], robezas[1], 2001)
+    labi = v[np.asarray(funkcija(v)) <= q_min + pielaide]
+    return float(labi.min()), float(labi.max())
